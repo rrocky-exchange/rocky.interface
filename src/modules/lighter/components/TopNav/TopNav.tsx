@@ -114,17 +114,7 @@ export function TopNav({
         <NavLink to="/trade" className={styles.link} activeClassName={styles.active}>
           <Trans>Futures</Trans>
         </NavLink>
-        <NavLink
-          to="/campaigns/season-0"
-          className={styles.link}
-          activeClassName={styles.active}
-          isActive={(_match, location) => location.pathname.startsWith("/campaigns")}
-        >
-          <Trans>Campaigns</Trans>
-        </NavLink>
-        <NavLink to="/solvency" className={styles.link} activeClassName={styles.active}>
-          <Trans>Transparency</Trans>
-        </NavLink>
+        {/* Main 暂时隐藏 Campaigns 与 Transparency 顶部入口；对应页面和路由继续保留。 */}
       </div>
       <div className={styles.right}>
         <BonusBadge onClick={() => setBonusInviteOpen(true)} />

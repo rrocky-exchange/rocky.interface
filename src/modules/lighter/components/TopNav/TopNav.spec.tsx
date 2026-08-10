@@ -64,14 +64,15 @@ describe("TopNav", () => {
     expect(screen.getByRole("link", { name: "Spot" }).getAttribute("href")).toBe("/spot/CBTC-CUSD");
   });
 
-  it("links Campaigns to the Season 0 activity page", () => {
+  it("hides the Campaigns and Transparency navigation entries", () => {
     render(
       <MemoryRouter>
         <TopNav />
       </MemoryRouter>
     );
 
-    expect(screen.getByRole("link", { name: "Campaigns" }).getAttribute("href")).toBe("/campaigns/season-0");
+    expect(screen.queryByRole("link", { name: "Campaigns" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Transparency" })).toBeNull();
   });
 
   it("labels an existing Send session as sendwallet", () => {
