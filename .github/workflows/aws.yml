@@ -34,5 +34,5 @@ jobs:
               sudo rsync -av --delete build/ /var/html/rocky/
               echo "DEPLOYED_SHA=$(git rev-parse HEAD)"
             else
-              bash ~/inter.sh
+              bash /home/ubuntu/deploy/inter.sh
             fi
