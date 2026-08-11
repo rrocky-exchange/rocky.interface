@@ -1192,23 +1192,29 @@
 .missionsHeading {
   position: relative;
   display: grid;
-  min-height: 80px;
+  min-height: 112px;
   place-items: center;
 }
 
-.xConnectButton {
+.xConnectControl {
   position: absolute;
   top: 50%;
   right: 0;
-  display: flex;
+  display: grid;
   width: 210px;
+  gap: 8px;
+  transform: translateY(-50%);
+}
+
+.xConnectButton {
+  display: flex;
+  width: 100%;
   min-height: 55px;
   box-sizing: border-box;
   align-items: center;
   justify-content: center;
   gap: 10px;
   padding: 16px 24px;
-  transform: translateY(-50%);
   overflow: hidden;
   appearance: none;
   border: 1px solid transparent;
@@ -1257,6 +1263,25 @@
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.2),
     0 0 22px rgba(176, 214, 234, 0.18);
+}
+
+.xBindingHint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: #b78a57;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.2px;
+  line-height: 14px;
+}
+
+.xBindingHint img {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+  margin-top: 1px;
 }
 
 .progressOverview {
@@ -3718,10 +3743,14 @@
     gap: 20px;
   }
 
-  .xConnectButton {
+  .xConnectControl {
     position: static;
     width: min(100%, 210px);
     transform: none;
+  }
+
+  .xConnectButton {
+    width: 100%;
   }
 
   .progressOverview {

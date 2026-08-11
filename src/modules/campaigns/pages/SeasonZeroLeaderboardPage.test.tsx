@@ -12,6 +12,7 @@ import {
   getMissions,
   getRewards,
   startWalletBoundDiscordOAuth,
+  startWalletBoundXOAuth,
   startMission,
   submitMission,
   type MissionList,
@@ -422,6 +423,30 @@ describe("SeasonZeroLeaderboardPage X binding", () => {
     });
 
     expect((await screen.findByRole("button", { name: "X Connected" })).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("keeps a permanent X binding warning visible before starting authorization", async () => {
+    vi.mocked(getMissions).mockResolvedValue({
+      missions: [{ key: "BIND_X", state: "not_started", title: "Bind X", reward: "0" }],
+      progress: { completedCount: 0, claimableCount: 0, totalCount: 7 },
+    });
+    vi.mocked(startWalletBoundXOAuth).mockReturnValue(new Promise(() => undefined));
+
+    render(
+      <I18nProvider i18n={i18n}>
+        <MemoryRouter initialEntries={["/campaigns/season-0"]}>
+          <Route path="/campaigns/season-0">
+            <SeasonZeroLeaderboardPage />
+          </Route>
+        </MemoryRouter>
+      </I18nProvider>
+    );
+
+    expect(await screen.findByText("X account cannot be changed after binding.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Connect X" }));
+
+    expect(startWalletBoundXOAuth).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("heading", { name: "Confirm X Account" })).toBeNull();
   });
 
   it("explains an immutable X identity callback instead of leaving the user on an error response", async () => {

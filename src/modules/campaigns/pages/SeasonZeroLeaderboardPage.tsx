@@ -173,6 +173,7 @@ const CAMPAIGN_ZH_TW: Record<string, string> = {
   "X Connected": "X 已連接",
   "Connect X": "連接 X",
   "Connect Wallet First": "請先連接錢包",
+  "X account cannot be changed after binding.": "X 帳號綁定後將無法更換。",
   "Connecting...": "連接中...",
   "Loading...": "載入中...",
   "This wallet is already connected to another X account. Please authorize the previously connected X account.":
@@ -1716,28 +1717,36 @@ function MissionsContent({ refreshNonce }: { refreshNonce: number }) {
     <section className={`${styles.content} ${styles.missionsContent}`}>
       <div className={styles.missionsHeading}>
         <SectionHeading title="Missions" description="Complete missions to earn R Diamonds" />
-        <button
-          type="button"
-          className={`${styles.xConnectButton} ${isXConnected ? styles.xConnectButtonConnected : ""}`}
-          aria-pressed={isXConnected}
-          disabled={isXConnecting || (connected && !hasLoadedMissions)}
-          onClick={() => void handleXConnect()}
-        >
-          <span>
-            {copy(
-              isXConnected
-                ? "X Connected"
-                : isXConnecting
-                  ? "Connecting..."
-                  : connected && !hasLoadedMissions
-                    ? "Loading..."
-                    : connected
-                      ? "Connect X"
-                      : "Connect Wallet First"
-            )}
-          </span>
-          {!isXConnected ? <img src="/campaign/arrow-up-right.svg" alt="" aria-hidden="true" /> : null}
-        </button>
+        <div className={styles.xConnectControl}>
+          <button
+            type="button"
+            className={`${styles.xConnectButton} ${isXConnected ? styles.xConnectButtonConnected : ""}`}
+            aria-pressed={isXConnected}
+            disabled={isXConnecting || (connected && !hasLoadedMissions)}
+            onClick={() => void handleXConnect()}
+          >
+            <span>
+              {copy(
+                isXConnected
+                  ? "X Connected"
+                  : isXConnecting
+                    ? "Connecting..."
+                    : connected && !hasLoadedMissions
+                      ? "Loading..."
+                      : connected
+                        ? "Connect X"
+                        : "Connect Wallet First"
+              )}
+            </span>
+            {!isXConnected ? <img src="/campaign/arrow-up-right.svg" alt="" aria-hidden="true" /> : null}
+          </button>
+          {!isXConnected ? (
+            <p className={styles.xBindingHint}>
+              <img src="/campaign/alert.svg" alt="" aria-hidden="true" />
+              <span>{copy("X account cannot be changed after binding.")}</span>
+            </p>
+          ) : null}
+        </div>
       </div>
 
       <div className={styles.progressOverview}>
@@ -1808,7 +1817,6 @@ function MissionsContent({ refreshNonce }: { refreshNonce: number }) {
         }}
         onContinue={(xUrl) => void handleMissionSubmit(xUrl)}
       />
-
       <aside className={styles.rules}>
         <h2>
           <img src="/campaign/alert.svg" alt="" aria-hidden="true" />
