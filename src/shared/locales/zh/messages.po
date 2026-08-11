@@ -4084,3 +4084,43 @@ msgstr ""
 #: src/modules/lighter/mobile/shared/MobileTopNav.tsx
 msgid "Menu"
 msgstr "選單"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "The previous on-chain submission is still being confirmed."
+msgstr "上一筆鏈上提交仍在確認中。"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "On-chain submission timed out."
+msgstr "鏈上提交已逾時。"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Swap failed because the on-chain assets were temporarily locked."
+msgstr "兌換失敗：鏈上資產暫時被鎖定。"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Expected unlock time"
+msgstr "預計解鎖時間"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "This Swap has ended and the reserved balance has been released."
+msgstr "本次兌換已結束，預留餘額已釋放。"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Next status check"
+msgstr "下次狀態檢查"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "On-chain assets are temporarily locked."
+msgstr "鏈上資產暫時被鎖定。"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Expected unlock and retry"
+msgstr "預計解鎖並重試"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Next retry"
+msgstr "下次重試"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Confirmation deadline"
+msgstr "確認等待時間"

@@ -112,6 +112,23 @@ function successfulOrder(side: "BUY" | "SELL"): SpotOrder {
   };
 }
 
+function swapOrder(overrides: Partial<SwapOrder> = {}): SwapOrder {
+  return {
+    swapId: "019fswap1234567890",
+    clientSwapId: "client-swap",
+    symbol: market.apiSymbol,
+    side: "BUY",
+    requestedBase: "0.1",
+    acceptedBase: "0.1",
+    slippageBps: 50,
+    referencePrice: "65000",
+    protectionPrice: "65650",
+    status: "MATCHING",
+    nextAttemptAt: "2026-08-12T10:00:01Z",
+    ...overrides,
+  };
+}
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
@@ -147,18 +164,7 @@ beforeEach(() => {
     effectiveMinBase: "0.00001577",
     maxBase: "8",
   }));
-  const swap: SwapOrder = {
-    swapId: "019fswap1234567890",
-    clientSwapId: "client-swap",
-    symbol: market.apiSymbol,
-    side: "BUY",
-    requestedBase: "0.1",
-    acceptedBase: "0.1",
-    slippageBps: 50,
-    referencePrice: "65000",
-    protectionPrice: "65650",
-    status: "MATCHING",
-  };
+  const swap = swapOrder();
   mCreateSwap.mockResolvedValue(swap);
   mGetSwap.mockResolvedValue(swap);
 });
@@ -462,6 +468,46 @@ describe("SpotOrderForm", () => {
       amount: "0.1",
       slippageBps: 50,
     });
+  });
+
+  it("explains a temporary chain lock and shows when unlock and retry are expected", async () => {
+    const lockedSwap = swapOrder({
+      status: "CHAIN_RETRY",
+      lastError: "LOCAL_VERDICT_LOCKED_CONTRACTS: Rejected transaction is referring to locked contracts",
+    });
+    mCreateSwap.mockResolvedValue(lockedSwap);
+    mGetSwap.mockResolvedValue(lockedSwap);
+    const view = render(<SpotOrderForm market={market} />);
+    fireEvent.click(view.getByRole("tab", { name: "Swap" }));
+    fireEvent.change(view.getByLabelText("Swap amount (CBTC)"), { target: { value: "0.1" } });
+    await waitFor(() =>
+      expect((view.getByRole("button", { name: /Swap to buy CBTC/ }) as HTMLButtonElement).disabled).toBe(false)
+    );
+
+    fireEvent.click(view.getByRole("button", { name: /Swap to buy CBTC/ }));
+
+    await waitFor(() => expect(view.getByRole("status").textContent).toContain("temporarily locked"));
+    expect(view.getByRole("status").textContent).toContain("Expected unlock and retry");
+  });
+
+  it("explains that a terminally failed locked Swap has ended and released its reservation", async () => {
+    const failedSwap = swapOrder({
+      status: "FAILED_CHAIN",
+      lastError: "LOCAL_VERDICT_LOCKED_CONTRACTS: Rejected transaction is referring to locked contracts",
+    });
+    mCreateSwap.mockResolvedValue(failedSwap);
+    mGetSwap.mockResolvedValue(failedSwap);
+    const view = render(<SpotOrderForm market={market} />);
+    fireEvent.click(view.getByRole("tab", { name: "Swap" }));
+    fireEvent.change(view.getByLabelText("Swap amount (CBTC)"), { target: { value: "0.1" } });
+    await waitFor(() =>
+      expect((view.getByRole("button", { name: /Swap to buy CBTC/ }) as HTMLButtonElement).disabled).toBe(false)
+    );
+
+    fireEvent.click(view.getByRole("button", { name: /Swap to buy CBTC/ }));
+
+    await waitFor(() => expect(view.getByRole("status").textContent).toContain("Expected unlock time"));
+    expect(view.getByRole("status").textContent).toContain("reserved balance has been released");
   });
 
   it("uses roving focus and arrow keys across the Buy and Sell tabs", () => {

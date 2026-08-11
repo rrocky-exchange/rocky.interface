@@ -4084,3 +4084,43 @@ msgstr "Attached Take Profit / Stop Loss is not supported yet."
 #: src/modules/lighter/mobile/shared/MobileTopNav.tsx
 msgid "Menu"
 msgstr "Menu"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "The previous on-chain submission is still being confirmed."
+msgstr "The previous on-chain submission is still being confirmed."
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "On-chain submission timed out."
+msgstr "On-chain submission timed out."
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Swap failed because the on-chain assets were temporarily locked."
+msgstr "Swap failed because the on-chain assets were temporarily locked."
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Expected unlock time"
+msgstr "Expected unlock time"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "This Swap has ended and the reserved balance has been released."
+msgstr "This Swap has ended and the reserved balance has been released."
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Next status check"
+msgstr "Next status check"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "On-chain assets are temporarily locked."
+msgstr "On-chain assets are temporarily locked."
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Expected unlock and retry"
+msgstr "Expected unlock and retry"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Next retry"
+msgstr "Next retry"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Confirmation deadline"
+msgstr "Confirmation deadline"

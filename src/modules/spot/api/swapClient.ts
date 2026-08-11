@@ -21,6 +21,7 @@ export type SwapOrder = {
   amountOut?: string | null;
   cantonUpdateId?: string | null;
   lastError?: string | null;
+  nextAttemptAt: string;
 };
 
 export type SwapCapacity = {

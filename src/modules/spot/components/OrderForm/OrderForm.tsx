@@ -85,6 +85,35 @@ function walletAssetBalance(snapshot: WalletBalanceSnapshot | null, asset: strin
   return parsed.isFinite() && parsed.gte(0) ? parsed : null;
 }
 
+function formatSwapStatusTime(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat(undefined, {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).format(date);
+}
+
+function isTemporaryChainLock(message: string | null | undefined): boolean {
+  const normalized = message?.toLowerCase() ?? "";
+  return normalized.includes("local_verdict_locked_contracts") || normalized.includes("locked contracts");
+}
+
+function compactSwapError(message: string | null | undefined): string | null {
+  if (!message) return null;
+  const normalized = message.toLowerCase();
+  if (normalized.includes("submission_already_in_flight")) return "submission_already_in_flight";
+  if (normalized.includes("mediator_says_tx_timed_out")) return "mediator_says_tx_timed_out";
+  if (normalized.includes("timed out") || normalized.includes("timeout")) return "timeout";
+  const compact = message.replace(/\s+/g, " ").trim();
+  return compact.length > 220 ? `${compact.slice(0, 217)}…` : compact;
+}
+
 function maximumSwapBase(
   side: Side,
   walletAvailable: BigNumber | null,
@@ -426,6 +455,9 @@ export function SpotOrderForm({
 
   useEffect(() => {
     if (!activeSwap || activeSwap.swapId !== activeSwapId) return;
+    const statusTime = formatSwapStatusTime(activeSwap.nextAttemptAt);
+    const locked = isTemporaryChainLock(activeSwap.lastError);
+    const compactError = compactSwapError(activeSwap.lastError);
     if (activeSwap.status === "CONFIRMED") {
       setMsg({
         kind: "ok",
@@ -435,14 +467,68 @@ export function SpotOrderForm({
       return;
     }
     if (["CANCELLED", "FAILED_NO_FILL", "FAILED_CHAIN"].includes(activeSwap.status)) {
+      const detail =
+        compactError === "submission_already_in_flight"
+          ? i18n._(t`The previous on-chain submission is still being confirmed.`)
+          : compactError === "mediator_says_tx_timed_out" || compactError === "timeout"
+            ? i18n._(t`On-chain submission timed out.`)
+            : compactError;
+      const failureText = locked
+        ? [
+            i18n._(t`Swap failed because the on-chain assets were temporarily locked.`),
+            statusTime ? `${i18n._(t`Expected unlock time`)}: ${statusTime}` : null,
+            i18n._(t`This Swap has ended and the reserved balance has been released.`),
+          ]
+            .filter(Boolean)
+            .join(" · ")
+        : [i18n._(t`Swap failed`), detail].filter(Boolean).join(" · ");
       setMsg({
         kind: "err",
-        text: activeSwap.lastError || `${i18n._(t`Swap failed`)} · ${activeSwap.status}`,
+        text: failureText || `${i18n._(t`Swap failed`)} · ${activeSwap.status}`,
       });
       setActiveSwapId(null);
       return;
     }
-    setMsg({ kind: "ok", text: `${i18n._(t`Swap processing`)} · ${activeSwap.status}` });
+    if (activeSwap.status === "CHAIN_RECONCILING") {
+      setMsg({
+        kind: "ok",
+        text: [
+          i18n._(t`The previous on-chain submission is still being confirmed.`),
+          statusTime ? `${i18n._(t`Next status check`)}: ${statusTime}` : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      });
+      return;
+    }
+    if (activeSwap.status === "CHAIN_RETRY") {
+      setMsg({
+        kind: "ok",
+        text: [
+          locked
+            ? i18n._(t`On-chain assets are temporarily locked.`)
+            : i18n._(t`On-chain submission timed out.`),
+          statusTime
+            ? `${locked ? i18n._(t`Expected unlock and retry`) : i18n._(t`Next retry`)}: ${statusTime}`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      });
+      return;
+    }
+    setMsg({
+      kind: "ok",
+      text: [
+        i18n._(t`Swap processing`),
+        activeSwap.status,
+        activeSwap.status === "CHAIN_SUBMITTING" && statusTime
+          ? `${i18n._(t`Confirmation deadline`)}: ${statusTime}`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    });
   }, [activeSwap, activeSwapId, i18n]);
 
   const canSubmit =
