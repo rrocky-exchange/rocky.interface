@@ -48,11 +48,6 @@ function nonNegativeDecimal(value: string): BigNumber | null {
   return number.isFinite() && number.gte(0) ? number : null;
 }
 
-function minimumDecimal(left: BigNumber | null, right: BigNumber | null): BigNumber | null {
-  if (left === null || right === null) return null;
-  return BigNumber.minimum(left, right);
-}
-
 function quantityForOrderPercent(input: PercentOrderInput): string {
   return quantityForPercent(input);
 }
@@ -280,10 +275,10 @@ export function SpotOrderForm({
   const custodyMaximumSwapBase = nonNegativeDecimal(matchingSwapCapacity?.maxBase ?? "");
   const effectiveMinimumSwapBase = positiveDecimal(matchingSwapCapacity?.effectiveMinBase ?? "");
   const swapBasePrecision = spotAssetPrecision(base, precisions);
-  const swapSizingMaximumBase = useMemo(
-    () => minimumDecimal(walletMaximumSwapBase, custodyMaximumSwapBase),
-    [custodyMaximumSwapBase, walletMaximumSwapBase]
-  );
+  // The slider represents the connected wallet's payable balance. Custody
+  // liquidity is a separate execution limit and must never silently redefine
+  // what the user's selected percentage means.
+  const swapWalletMaximumBase = walletMaximumSwapBase;
   const requiredInput = requiredSwapInput(side, amount, swapEstimatedPrice);
   const parsedSwapAmount = positiveDecimal(amount);
   const swapBalanceInsufficient =
@@ -359,13 +354,13 @@ export function SpotOrderForm({
 
   const updateAmount = (value: string) => {
     setAmount(value);
-    if (orderType !== "SWAP" || !swapSizingMaximumBase?.gt(0)) {
+    if (orderType !== "SWAP" || !swapWalletMaximumBase?.gt(0)) {
       setPercent(0);
       return;
     }
     const parsed = positiveDecimal(value);
     const nextPercent = parsed
-      ? parsed.div(swapSizingMaximumBase).times(100).integerValue(BigNumber.ROUND_DOWN).toNumber()
+      ? parsed.div(swapWalletMaximumBase).times(100).integerValue(BigNumber.ROUND_DOWN).toNumber()
       : 0;
     setPercent(Math.max(0, Math.min(100, nextPercent)));
   };
@@ -400,11 +395,11 @@ export function SpotOrderForm({
   const updateSwapPercent = (value: number) => {
     const nextPercent = Math.max(0, Math.min(100, value));
     setPercent(nextPercent);
-    if (!swapSizingMaximumBase?.gt(0) || nextPercent === 0) {
+    if (!swapWalletMaximumBase?.gt(0) || nextPercent === 0) {
       setAmount("");
       return;
     }
-    const sizedAmount = swapSizingMaximumBase
+    const sizedAmount = swapWalletMaximumBase
       .times(nextPercent)
       .div(100)
       .decimalPlaces(swapBasePrecision, BigNumber.ROUND_DOWN);
@@ -631,7 +626,7 @@ export function SpotOrderForm({
         submittedAmount === null ||
         submittedAmount.gt(freshCustodyMaximum)
       ) {
-        setMsg({ kind: "err", text: i18n._(t`Amount exceeds the single Swap maximum`) });
+        setMsg({ kind: "err", text: i18n._(t`Amount exceeds the custody liquidity limit`) });
         return;
       }
       if (submittedAmount.lte(freshEffectiveMinimum)) {
@@ -951,7 +946,7 @@ export function SpotOrderForm({
                 ) : swapBalanceInsufficient ? (
                   <Trans>Insufficient {swapInputAsset} balance</Trans>
                 ) : swapMaximumExceeded ? (
-                  <Trans>Exceeds single Swap limit</Trans>
+                  <Trans>Exceeds custody liquidity limit</Trans>
                 ) : swapMinimumNotMet ? (
                   <Trans>Below minimum Swap amount</Trans>
                 ) : side === "BUY" ? (
@@ -969,6 +964,13 @@ export function SpotOrderForm({
             {!msg && swapCapacityError && (
               <div className={`${styles.msg} ${styles.msgErr}`} role="status">
                 {swapCapacityError}
+              </div>
+            )}
+            {!msg && !swapCapacityError && swapMaximumExceeded && (
+              <div className={`${styles.msg} ${styles.msgErr}`} role="status">
+                <Trans>
+                  Amount exceeds custody liquidity limit. Reduce it to the Single Swap maximum shown above.
+                </Trans>
               </div>
             )}
             {msg && (

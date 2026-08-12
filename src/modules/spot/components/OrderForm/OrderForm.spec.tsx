@@ -273,8 +273,37 @@ describe("SpotOrderForm", () => {
     await waitFor(() => expect(view.getByText("0.4 CBTC")).toBeTruthy());
 
     fireEvent.change(view.getByLabelText("Swap amount (CBTC)"), { target: { value: "0.40000001" } });
-    const submit = view.getByRole("button", { name: /Exceeds single Swap limit/ }) as HTMLButtonElement;
+    const submit = view.getByRole("button", { name: /Exceeds custody liquidity limit/ }) as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
+    expect(view.getByRole("status").textContent).toContain("Amount exceeds custody liquidity limit");
+    expect(mCreateSwap).not.toHaveBeenCalled();
+  });
+
+  it("sizes the Swap percentage from the pay wallet and blocks custody overflow without shrinking it", async () => {
+    mSwapCapacity.mockImplementation(async (symbol, side) => ({
+      symbol,
+      side,
+      outputAsset: side === "BUY" ? "CBTC" : "CUSD",
+      custodyBalance: "0.5",
+      custodyUsableBalance: "0.4",
+      configuredMinBase: "0.00001",
+      feeAdjustedMinBase: "0.00001577",
+      effectiveMinBase: "0.00001577",
+      maxBase: "0.4",
+    }));
+    const view = render(<SpotOrderForm market={market} />);
+    fireEvent.click(view.getByRole("tab", { name: "Swap" }));
+    fireEvent.click(view.getByRole("button", { name: "Sell CBTC" }));
+    await waitFor(() => expect(view.getByText("0.4 CBTC")).toBeTruthy());
+
+    fireEvent.change(view.getByRole("slider", { name: "Swap percentage" }), { target: { value: "50" } });
+
+    expect((view.getByLabelText("Swap amount (CBTC)") as HTMLInputElement).value).toBe("1.25");
+    expect((view.getByLabelText("Swap percentage input") as HTMLInputElement).value).toBe("50");
+    expect(
+      (view.getByRole("button", { name: /Exceeds custody liquidity limit/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(view.getByRole("status").textContent).toContain("Amount exceeds custody liquidity limit");
     expect(mCreateSwap).not.toHaveBeenCalled();
   });
 
@@ -345,7 +374,9 @@ describe("SpotOrderForm", () => {
     await waitFor(() => expect(view.getByText("0 CBTC")).toBeTruthy());
 
     fireEvent.change(view.getByLabelText("Swap amount (CBTC)"), { target: { value: "0.00001" } });
-    expect((view.getByRole("button", { name: /Exceeds single Swap limit/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((view.getByRole("button", { name: /Exceeds custody liquidity limit/ }) as HTMLButtonElement).disabled).toBe(
+      true
+    );
   });
 
   it("refreshes the custody-backed maximum on click before creating a Swap", async () => {
@@ -366,7 +397,7 @@ describe("SpotOrderForm", () => {
     });
 
     fireEvent.click(view.getByRole("button", { name: /Swap to buy CBTC/ }));
-    await waitFor(() => expect(view.getByText("Amount exceeds the single Swap maximum")).toBeTruthy());
+    await waitFor(() => expect(view.getByText("Amount exceeds the custody liquidity limit")).toBeTruthy());
     expect(mEnsureMemberAuth).not.toHaveBeenCalled();
     expect(mCreateSwap).not.toHaveBeenCalled();
   });
