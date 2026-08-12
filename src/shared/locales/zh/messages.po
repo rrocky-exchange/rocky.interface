@@ -345,7 +345,7 @@ msgstr "更多"
 #: src/modules/lighter/features/orderForm/desktop/MarketOrderForm.tsx
 #: src/modules/lighter/mobile/TradePage/OrderBottomSheet/OrderBottomSheet.tsx
 msgid "Reduce Only is unavailable here. Use Close Position to reduce an open position."
-msgstr ""
+msgstr "此處無法使用「只減倉」。請使用「平倉」減少現有倉位。"
 
 #: src/modules/lighter/components/OrderFormPanel/LimitOrderForm.tsx
 #: src/modules/lighter/components/OrderFormPanel/MarketOrderForm.tsx
@@ -4078,7 +4078,7 @@ msgstr "資產 ({0})"
 #: src/modules/lighter/features/orderForm/desktop/MarketOrderForm.tsx
 #: src/modules/lighter/mobile/TradePage/OrderBottomSheet/OrderBottomSheet.tsx
 msgid "Attached Take Profit / Stop Loss is not supported yet."
-msgstr ""
+msgstr "目前尚不支援隨單設定止盈／止損。"
 
 #: src/modules/lighter/mobile/shared/MobileSlideMenu.tsx
 #: src/modules/lighter/mobile/shared/MobileTopNav.tsx

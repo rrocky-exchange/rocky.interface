@@ -3,6 +3,9 @@ import { I18nProvider } from "@lingui/react";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+// @ts-expect-error The Lingui Vite loader provides PO modules at runtime.
+import { messages as zhMessages } from "@/shared/locales/zh/messages.po";
+
 import { LimitOrderForm } from "./LimitOrderForm";
 import { MarketOrderForm } from "./MarketOrderForm";
 import { useOrderGate } from "./useOrderGate";
@@ -178,5 +181,22 @@ describe("MarketOrderForm order propagation", () => {
     expect(view.queryByRole("checkbox", { name: /Take Profit \/ Stop Loss/i })).toBeNull();
     expect(view.getByText(/Reduce Only is unavailable here.*Close Position/i)).toBeTruthy();
     expect(view.getByText(/Attached Take Profit \/ Stop Loss is not supported yet/i)).toBeTruthy();
+  });
+
+  it("renders unsupported order-option notices in Traditional Chinese", () => {
+    i18n.load("zh", zhMessages);
+    i18n.activate("zh");
+
+    const { container } = render(
+      <I18nProvider i18n={i18n}>
+        <MarketOrderForm side="buy" isConnected leverage={10} marginMode="cross" />
+      </I18nProvider>
+    );
+    const view = within(container);
+
+    expect(view.getByText("此處無法使用「只減倉」。請使用「平倉」減少現有倉位。")).toBeTruthy();
+    expect(view.getByText("目前尚不支援隨單設定止盈／止損。")).toBeTruthy();
+
+    i18n.activate("en");
   });
 });
