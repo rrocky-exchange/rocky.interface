@@ -203,6 +203,7 @@ export function SpotAccountsPanel({
         precisions,
       )
     : "0";
+  const maxTransferAmount = quoteBalance?.free?.trim() ?? "";
   const onTransfer = async (direction: "toSpot" | "toFunding") => {
     setXferBusy(true);
     setXferErr(null);
@@ -249,15 +250,25 @@ export function SpotAccountsPanel({
           <Trans>Transfer</Trans>
         </div>
         <div className={styles.transferRow}>
-          <input
-            aria-label="Transfer amount"
-            className={styles.transferInput}
-            inputMode="decimal"
-            placeholder={i18n._(t`Amount`)}
-            value={xferAmount}
-            onChange={(event) => setXferAmount(event.target.value)}
-            disabled={xferBusy}
-          />
+          <div className={styles.transferInputWrap}>
+            <input
+              aria-label="Transfer amount"
+              className={styles.transferInput}
+              inputMode="decimal"
+              placeholder={i18n._(t`Amount`)}
+              value={xferAmount}
+              onChange={(event) => setXferAmount(event.target.value)}
+              disabled={xferBusy}
+            />
+            <button
+              type="button"
+              className={styles.maxButton}
+              disabled={xferBusy || !maxTransferAmount || new BigNumber(maxTransferAmount).lte(0)}
+              onClick={() => setXferAmount(maxTransferAmount)}
+            >
+              MAX
+            </button>
+          </div>
         </div>
         <div className={styles.transferRow}>
           <button

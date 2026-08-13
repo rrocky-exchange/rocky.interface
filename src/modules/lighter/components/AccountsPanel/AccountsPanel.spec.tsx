@@ -116,6 +116,15 @@ describe("AccountsPanel", () => {
     expect(toSpot.className).not.toBe("");
   });
 
+  it("fills the maximum available futures balance", () => {
+    const view = renderPanel();
+    const amount = view.getByRole("textbox", { name: "Transfer amount" }) as HTMLInputElement;
+
+    fireEvent.click(view.getByRole("button", { name: "MAX" }));
+
+    expect(amount.value).toBe("3.09");
+  });
+
   it("submits CUSD transfers in both directions and updates the futures balance", async () => {
     const view = renderPanel();
     const amount = view.getByRole("textbox", { name: "Transfer amount" });

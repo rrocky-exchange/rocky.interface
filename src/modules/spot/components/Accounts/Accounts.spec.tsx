@@ -337,6 +337,31 @@ describe("SpotAccountsPanel", () => {
     expect(toFutures.disabled).toBe(false);
   });
 
+  it("fills the maximum transferable spot balance without including locked funds", () => {
+    mSpotAccount.mockReturnValue({
+      ready: true,
+      account: account("10.6959926324", "2.5"),
+      err: null,
+      refetch: vi.fn(),
+    });
+    mSession.mockReturnValue({
+      connected: true,
+      locked: false,
+      token: "t",
+      party: "p1",
+      username: "u",
+      avatar: "",
+      provider: "",
+    });
+
+    const { getByRole } = render(<SpotAccountsPanel market={market} />);
+    const input = getByRole("textbox", { name: "Transfer amount" }) as HTMLInputElement;
+
+    fireEvent.click(getByRole("button", { name: "MAX" }));
+
+    expect(input.value).toBe("10.6959926324");
+  });
+
   it("preserves loading and error states", () => {
     mSession.mockReturnValue({
       connected: true,

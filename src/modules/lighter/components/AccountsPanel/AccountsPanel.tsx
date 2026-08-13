@@ -106,16 +106,26 @@ export function AccountsPanel() {
         <div className={styles.transferHead}>
           <Trans>Transfer</Trans>
         </div>
-        <input
-          type="text"
-          inputMode="decimal"
-          aria-label={i18n._(t`Transfer amount`)}
-          placeholder={i18n._(t`Amount`)}
-          value={transferAmount}
-          disabled={transferBusy}
-          className={styles.transferInput}
-          onChange={(event) => setTransferAmount(event.target.value)}
-        />
+        <div className={styles.transferInputWrap}>
+          <input
+            type="text"
+            inputMode="decimal"
+            aria-label={i18n._(t`Transfer amount`)}
+            placeholder={i18n._(t`Amount`)}
+            value={transferAmount}
+            disabled={transferBusy}
+            className={styles.transferInput}
+            onChange={(event) => setTransferAmount(event.target.value)}
+          />
+          <button
+            type="button"
+            className={styles.maxButton}
+            disabled={transferBusy || fundingAvailable == null || fundingAvailable <= 0}
+            onClick={() => setTransferAmount(String(fundingAvailable))}
+          >
+            MAX
+          </button>
+        </div>
         <div className={styles.transferActions}>
           <button
             type="button"
