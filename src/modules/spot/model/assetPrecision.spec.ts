@@ -4,6 +4,7 @@ import {
   DEFAULT_SPOT_ASSET_PRECISIONS,
   formatSpotAssetAmount,
   hasSpotAssetPrecision,
+  spotAssetPrecision,
 } from "./assetPrecision";
 
 describe("spot asset precision", () => {
@@ -19,6 +20,10 @@ describe("spot asset precision", () => {
 
   it("uses the canonical precision before metadata loads", () => {
     expect(DEFAULT_SPOT_ASSET_PRECISIONS.CUSD).toBe(10);
+  });
+
+  it("uses USX's registered ten decimals before metadata loads, not the generic 8-decimal fallback", () => {
+    expect(spotAssetPrecision("USX")).toBe(10);
   });
 
   it("validates transfer input scale", () => {
