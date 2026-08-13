@@ -1,5 +1,5 @@
-export type CantonFundsAsset = "CC" | "CUSD" | "CBTC" | "cETH";
-export type CantonFundsApiAsset = "CC" | "CUSD" | "CBTC" | "cETH";
+export type CantonFundsAsset = "CC" | "CUSD" | "CBTC" | "cETH" | "USX";
+export type CantonFundsApiAsset = "CC" | "CUSD" | "CBTC" | "cETH" | "USX";
 
 export type CantonFundingAsset = {
   symbol: CantonFundsAsset;
@@ -29,6 +29,14 @@ export const CANTON_FUNDING_ASSETS: readonly CantonFundingAsset[] = [
     instrumentId: "cETH",
   },
   { symbol: "CC", apiSymbol: "CC", instrumentAdmin: null, instrumentId: null },
+  {
+    symbol: "USX",
+    apiSymbol: "USX",
+    // Same registrar as CUSD; the two are distinguishable only by instrumentId.
+    instrumentAdmin:
+      "party-28dc4516-b5ca-44ff-86c7-2107e90a6807::1220b8301e18aa8a401d6e34e6c20f8b0243183c514373bca8f1b6b9270246341a9e",
+    instrumentId: "f13199b4-7a1c-493d-908d-99f0d1714e23",
+  },
 ] as const;
 
 export function getCantonFundingAsset(symbol: CantonFundsAsset): CantonFundingAsset {
@@ -51,5 +59,6 @@ export function walletFacingAssetSymbol(value: string | null | undefined): Canto
     normalized === "481871D4CA5642A8B2D34B7D28742946"
   )
     return "CUSD";
+  if (normalized === "USX" || normalized === "F13199B47A1C493D908D99F0D1714E23") return "USX";
   return null;
 }

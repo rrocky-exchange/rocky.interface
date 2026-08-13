@@ -85,12 +85,15 @@ const EMPTY_PLATFORM_BALANCES: PlatformAccountBalances = {
   CBTC: null,
   cETH: null,
   CC: null,
+  USX: null,
 };
 const CANTON_ASSET_ICON_SOURCES: Record<CantonFundsAsset, string> = {
   CUSD: cusdIconSrc,
   CBTC: cbtcIconSrc,
   cETH: cethIconSrc,
   CC: ccIconSrc,
+  // USX reuses the CUSD artwork for now, matching the backend's /v1/token-icons/USX behavior.
+  USX: cusdIconSrc,
 };
 
 export function CantonFundsModal({ open, onClose }: Props) {

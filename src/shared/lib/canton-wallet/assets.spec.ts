@@ -4,7 +4,7 @@ import { CANTON_FUNDING_ASSETS, getCantonFundingAsset, walletFacingAssetSymbol }
 
 describe("Canton funding assets", () => {
   it("exposes CUSD as the only dollar funding asset with its registry identity", () => {
-    expect(CANTON_FUNDING_ASSETS.map(({ symbol }) => symbol)).toEqual(["CUSD", "CBTC", "cETH", "CC"]);
+    expect(CANTON_FUNDING_ASSETS.map(({ symbol }) => symbol)).toEqual(["CUSD", "CBTC", "cETH", "CC", "USX"]);
     expect(getCantonFundingAsset("CUSD")).toMatchObject({
       apiSymbol: "CUSD",
       instrumentAdmin:
@@ -13,5 +13,20 @@ describe("Canton funding assets", () => {
     });
     expect(walletFacingAssetSymbol("481871d4-ca56-42a8-b2d3-4b7d28742946")).toBe("CUSD");
     expect(walletFacingAssetSymbol("3574b536-cad1-4074-9b64-859398713ba0")).toBeNull();
+  });
+
+  it("exposes USX as a second dollar funding asset with a distinct instrument", () => {
+    expect(CANTON_FUNDING_ASSETS.map(({ symbol }) => symbol)).toEqual(["CUSD", "CBTC", "cETH", "CC", "USX"]);
+    expect(getCantonFundingAsset("USX")).toMatchObject({
+      apiSymbol: "USX",
+      // Same registrar as CUSD, only the instrumentId differs.
+      instrumentAdmin:
+        "party-28dc4516-b5ca-44ff-86c7-2107e90a6807::1220b8301e18aa8a401d6e34e6c20f8b0243183c514373bca8f1b6b9270246341a9e",
+      instrumentId: "f13199b4-7a1c-493d-908d-99f0d1714e23",
+    });
+    expect(walletFacingAssetSymbol("f13199b4-7a1c-493d-908d-99f0d1714e23")).toBe("USX");
+    expect(walletFacingAssetSymbol("USX")).toBe("USX");
+    // The two stablecoins must never be mistaken for one another.
+    expect(walletFacingAssetSymbol("481871d4-ca56-42a8-b2d3-4b7d28742946")).toBe("CUSD");
   });
 });
