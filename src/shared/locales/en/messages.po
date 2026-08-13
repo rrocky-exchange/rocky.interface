@@ -4124,3 +4124,15 @@ msgstr "Next retry"
 #: src/modules/spot/components/OrderForm/OrderForm.tsx
 msgid "Confirmation deadline"
 msgstr "Confirmation deadline"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Exceeds custody liquidity limit"
+msgstr "Exceeds custody liquidity limit"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Amount exceeds the custody liquidity limit"
+msgstr "Amount exceeds the custody liquidity limit"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Amount exceeds custody liquidity limit. Reduce it to the Single Swap maximum shown above."
+msgstr "Amount exceeds custody liquidity limit. Reduce it to the Single Swap maximum shown above."

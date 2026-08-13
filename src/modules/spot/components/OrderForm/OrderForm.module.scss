@@ -623,7 +623,8 @@
   border-radius: var(--ltr-radius, 2px);
   font-size: 11px;
   line-height: 1.35;
-  word-break: break-all;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
 .msgOk {

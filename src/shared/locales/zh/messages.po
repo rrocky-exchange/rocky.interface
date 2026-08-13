@@ -301,7 +301,7 @@ msgstr "總計（USD）"
 #: src/modules/spot/components/Chart/SpotMarketDetails.tsx
 #: src/modules/spot/components/Chart/SpotMarketDetails.tsx
 msgid "24h Vol {0}"
-msgstr ""
+msgstr "24 小時成交量 {0}"
 
 #: src/shared/components/TradeHistory/TradeHistoryRow/utils/position.ts
 msgid "Funding Fee"
@@ -1781,7 +1781,7 @@ msgstr "費用"
 
 #: src/modules/lighter/components/SymbolBar/SymbolBar.tsx
 msgid "Open Interest"
-msgstr "開倉利息"
+msgstr "未平倉合約"
 
 #: src/modules/lighter/components/ChartPanel/FundingPanel.tsx
 msgid "Funding Rate History"
@@ -2219,7 +2219,7 @@ msgstr "訂單無法執行，因為這將使頭寸的槓桿率低於 1"
 #: src/modules/spot/components/Chart/SpotMarketDetails.tsx
 #: src/modules/spot/components/SymbolBar/SymbolBar.tsx
 msgid "24h Low"
-msgstr ""
+msgstr "24 小時最低價"
 
 #: src/shared/components/Errors/errorToasts.tsx
 msgid "<0>Permit signature is invalid. Please try again.</0>"
@@ -2688,7 +2688,7 @@ msgstr "需要限價大小"
 
 #: src/modules/lighter/components/SymbolBar/SymbolBar.tsx
 msgid "Next Funding"
-msgstr "下次資金費"
+msgstr "下次資金費用"
 
 #: src/shared/components/TradeHistory/TradeHistoryRow/utils/position.ts
 msgid "Collateral at Liquidation"
@@ -3038,7 +3038,7 @@ msgstr "重新整理餘額"
 #: src/modules/spot/components/Chart/SpotMarketDetails.tsx
 #: src/modules/spot/components/SymbolBar/SymbolBar.tsx
 msgid "Last Price"
-msgstr ""
+msgstr "最新價格"
 
 #: src/modules/lighter/components/ChartPanel/DetailsPanel.tsx
 msgid "Min USD Amount:"
@@ -3451,7 +3451,7 @@ msgstr ""
 
 #: src/modules/lighter/components/SymbolBar/SymbolBar.tsx
 msgid "8h Funding"
-msgstr "8 小時資金費"
+msgstr "8 小時資金費率"
 
 #: src/modules/lighter/features/bonus/components/BonusInviteModal.tsx
 msgid "Unable to load the latest balance."
@@ -3482,7 +3482,7 @@ msgstr "已完成"
 #: src/modules/spot/components/SymbolBar/SymbolBar.tsx
 #: src/modules/spot/components/SymbolBar/SymbolBar.tsx
 msgid "24h Vol"
-msgstr ""
+msgstr "24 小時成交量"
 
 #: src/modules/lighter/features/bonus/pages/BonusPage.tsx
 msgid "Maximum leverage"
@@ -3627,7 +3627,7 @@ msgstr "進階"
 #: src/modules/spot/components/Chart/SpotMarketDetails.tsx
 #: src/modules/spot/components/SymbolBar/SymbolBar.tsx
 msgid "24h Change"
-msgstr "24 小時漲跌"
+msgstr "24 小時變化"
 
 #: src/shared/components/TVChartContainer/constants.ts
 msgid "Market - Long Dec."
@@ -3752,7 +3752,7 @@ msgstr "多頭"
 #: src/modules/spot/components/Chart/SpotMarketDetails.tsx
 #: src/modules/spot/components/SymbolBar/SymbolBar.tsx
 msgid "24h High"
-msgstr ""
+msgstr "24 小時最高價"
 
 #: src/modules/lighter/components/BottomTabs/TpSlPositionModal.tsx
 msgid "Entire Position"
@@ -4124,3 +4124,15 @@ msgstr "下次重試"
 #: src/modules/spot/components/OrderForm/OrderForm.tsx
 msgid "Confirmation deadline"
 msgstr "確認等待時間"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Exceeds custody liquidity limit"
+msgstr "超過託管流動性上限"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Amount exceeds the custody liquidity limit"
+msgstr "金額超過託管流動性上限"
+
+#: src/modules/spot/components/OrderForm/OrderForm.tsx
+msgid "Amount exceeds custody liquidity limit. Reduce it to the Single Swap maximum shown above."
+msgstr "金額超過託管流動性上限。請將金額降低至上方顯示的單筆 Swap 上限。"
