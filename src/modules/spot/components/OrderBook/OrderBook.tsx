@@ -15,6 +15,27 @@ type Tab = "book" | "trades";
 type BookView = "all" | "asks" | "bids";
 type PriceLevel = string;
 
+const ORDER_BOOK_ROW_HEIGHT = 20;
+const ORDER_BOOK_HEADER_HEIGHT = 28;
+const ORDER_BOOK_MID_HEIGHT = 28;
+const MAX_ORDER_BOOK_ROWS = 100;
+const DEFAULT_DATA_PANEL_HEIGHT = 656;
+
+export function calculateSpotOrderBookRowCount(dataPanelHeight: number, view: BookView): number {
+  const availableHeight = Math.max(0, Math.floor(dataPanelHeight) - ORDER_BOOK_HEADER_HEIGHT - ORDER_BOOK_MID_HEIGHT);
+  const rowSlots =
+    view === "all"
+      ? Math.floor(availableHeight / (ORDER_BOOK_ROW_HEIGHT * 2))
+      : Math.floor(availableHeight / ORDER_BOOK_ROW_HEIGHT);
+  return Math.max(1, Math.min(MAX_ORDER_BOOK_ROWS, rowSlots));
+}
+
+function depthLimitForRowCount(rowCount: number): number {
+  if (rowCount <= 20) return 20;
+  if (rowCount <= 50) return 50;
+  return 100;
+}
+
 function barWidthStyle(total: number, maxTotal: number): CSSProperties {
   return { width: `${(total / maxTotal) * 100}%` };
 }
@@ -33,13 +54,20 @@ function BookBody({
   view,
   priceLevel,
   priceDigits,
+  rowCount,
+  depthLimit,
 }: {
   market: SpotMarket;
   view: BookView;
   priceLevel: PriceLevel;
   priceDigits: number;
+  rowCount: number;
+  depthLimit: number;
 }) {
-  const { data, err } = usePolling<DepthResp>(() => spotApi.depth(market.apiSymbol, 20), 1000, [market.apiSymbol]);
+  const { data, err } = usePolling<DepthResp>(() => spotApi.depth(market.apiSymbol, depthLimit), 1000, [
+    market.apiSymbol,
+    depthLimit,
+  ]);
   if (err) return <div className={styles.err}>{err}</div>;
   if (!data)
     return (
@@ -49,8 +77,8 @@ function BookBody({
     );
 
   const tickSize = Number(priceLevel);
-  const asks = aggregateOrderBookLevels(data.asks, "ask", tickSize).slice(0, 15);
-  const bids = aggregateOrderBookLevels(data.bids, "bid", tickSize).slice(0, 15);
+  const asks = aggregateOrderBookLevels(data.asks, "ask", tickSize).slice(0, rowCount);
+  const bids = aggregateOrderBookLevels(data.bids, "bid", tickSize).slice(0, rowCount);
   if (asks.length === 0 && bids.length === 0) {
     return (
       <div className={styles.empty}>
@@ -81,7 +109,7 @@ function BookBody({
   return (
     <>
       {view !== "bids" && (
-        <div className={styles.rows}>
+        <div className={`${styles.rows} ${view === "all" ? styles.askRowsAll : ""}`}>
           {askRows
             .slice()
             .reverse()
@@ -99,9 +127,7 @@ function BookBody({
         <span className={styles.midPrice}>{fmtNum(referencePrice ?? Number.NaN, priceDigits)}</span>
         <span>
           <Trans>Spread</Trans>{" "}
-          {spread === null || spreadPct === null
-            ? "—"
-            : `${spread.toFixed(priceDigits)} (${spreadPct.toFixed(3)}%)`}
+          {spread === null || spreadPct === null ? "—" : `${spread.toFixed(priceDigits)} (${spreadPct.toFixed(3)}%)`}
         </span>
       </div>
       {view !== "asks" && (
@@ -158,14 +184,16 @@ export function SpotOrderBookPanel({ market }: { market: SpotMarket }) {
   const [priceLevelMenuOpen, setPriceLevelMenuOpen] = useState(false);
   const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ book: null, trades: null });
   const priceLevelControlRef = useRef<HTMLDivElement>(null);
+  const dataPanelRef = useRef<HTMLDivElement>(null);
   const priceLevelOptionsKeyRef = useRef("");
+  const [dataPanelHeight, setDataPanelHeight] = useState(DEFAULT_DATA_PANEL_HEIGHT);
   const { data: markets } = usePolling(() => spotApi.markets(), 60_000);
   const marketTickSize = useMemo(
     () => markets?.find((item) => item.symbol.toUpperCase() === market.apiSymbol.toUpperCase())?.tick_size,
     [market.apiSymbol, markets]
   );
   const priceLevels = useMemo(() => buildOrderBookGroupOptions(marketTickSize, 5), [marketTickSize]);
-  const activePriceLevel = priceLevels.includes(priceLevel) ? priceLevel : (priceLevels[0] ?? "");
+  const activePriceLevel = priceLevels.includes(priceLevel) ? priceLevel : priceLevels[0] ?? "";
   const priceDigits = orderBookPriceFractionDigits(marketTickSize ?? activePriceLevel);
 
   useEffect(() => {
@@ -193,6 +221,30 @@ export function SpotOrderBookPanel({ market }: { market: SpotMarket }) {
     document.addEventListener("mousedown", closeOnOutsideClick);
     return () => document.removeEventListener("mousedown", closeOnOutsideClick);
   }, [priceLevelMenuOpen]);
+
+  useEffect(() => {
+    const panel = dataPanelRef.current;
+    if (!panel) return;
+
+    const updateHeight = (height: number) => {
+      if (!Number.isFinite(height) || height <= 0) return;
+      const nextHeight = Math.max(0, Math.floor(height));
+      setDataPanelHeight((currentHeight) => (currentHeight === nextHeight ? currentHeight : nextHeight));
+    };
+
+    updateHeight(panel.getBoundingClientRect().height);
+    if (typeof ResizeObserver === "undefined") return;
+
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) updateHeight(entry.contentRect.height);
+    });
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, []);
+
+  const visibleRowCount = calculateSpotOrderBookRowCount(dataPanelHeight, bookView);
+  const depthLimit = depthLimitForRowCount(calculateSpotOrderBookRowCount(dataPanelHeight, "asks"));
 
   const activateFromKeyboard = (event: KeyboardEvent<HTMLButtonElement>, currentTab: Tab) => {
     let nextTab: Tab | null = null;
@@ -319,6 +371,7 @@ export function SpotOrderBookPanel({ market }: { market: SpotMarket }) {
         )}
       </div>
       <div
+        ref={dataPanelRef}
         id="spot-order-book-data-panel"
         role="tabpanel"
         aria-labelledby={`spot-${tab}-tab`}
@@ -352,6 +405,8 @@ export function SpotOrderBookPanel({ market }: { market: SpotMarket }) {
             view={bookView}
             priceLevel={activePriceLevel}
             priceDigits={priceDigits}
+            rowCount={visibleRowCount}
+            depthLimit={depthLimit}
           />
         ) : (
           <TradesBody key={market.apiSymbol} market={market} priceDigits={priceDigits} />

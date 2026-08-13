@@ -18,7 +18,7 @@ vi.mock("../../api/spotClient", async () => {
   };
 });
 
-import { SpotOrderBookPanel } from "./OrderBook";
+import { calculateSpotOrderBookRowCount, SpotOrderBookPanel } from "./OrderBook";
 import { spotApi, type DepthResp } from "../../api/spotClient";
 import { resolveSpotMarket, type SpotMarket } from "../../model/spotMarkets";
 import { renderWithI18n as render } from "../../test/renderWithI18n";
@@ -30,7 +30,7 @@ const mMarkets = vi.mocked(
     spotApi as typeof spotApi & {
       markets: () => Promise<Array<{ symbol: string; tick_size: string }>>;
     }
-  ).markets,
+  ).markets
 );
 const market = resolveSpotMarket("CBTC-CUSD");
 const ethMarket = resolveSpotMarket("CETH-CUSD");
@@ -72,6 +72,14 @@ afterEach(() => {
 });
 
 describe("SpotOrderBookPanel", () => {
+  it("calculates visible levels from the live panel height for each book layout", () => {
+    expect(calculateSpotOrderBookRowCount(656, "all")).toBe(15);
+    expect(calculateSpotOrderBookRowCount(776, "all")).toBe(18);
+    expect(calculateSpotOrderBookRowCount(656, "asks")).toBe(30);
+    expect(calculateSpotOrderBookRowCount(656, "bids")).toBe(30);
+    expect(calculateSpotOrderBookRowCount(96, "all")).toBe(1);
+  });
+
   it("renders the order book navigation in the active language", async () => {
     mDepth.mockResolvedValue(twoSidedDepth);
     const orderBookMessage = msg`Order Book`;
@@ -82,7 +90,7 @@ describe("SpotOrderBookPanel", () => {
     const { findByText, getByRole } = render(
       <I18nProvider i18n={zhI18n}>
         <SpotOrderBookPanel market={market} />
-      </I18nProvider>,
+      </I18nProvider>
     );
 
     await findByText("65,010.00");
@@ -100,7 +108,7 @@ describe("SpotOrderBookPanel", () => {
     const { findByText, getByRole, getByText } = render(<SpotOrderBookPanel market={market} />);
 
     await findByText("65,010.00");
-    await waitFor(() => expect(mDepth).toHaveBeenCalledWith("CBTC-CUSD", 20));
+    await waitFor(() => expect(mDepth).toHaveBeenCalledWith("CBTC-CUSD", 50));
     expect(getByRole("tablist")).toBeTruthy();
     expect(getByRole("tab", { name: "Order Book" }).getAttribute("aria-selected")).toBe("true");
     expect(getByRole("tab", { name: "Recent Trades" }).getAttribute("aria-selected")).toBe("false");
@@ -134,7 +142,7 @@ describe("SpotOrderBookPanel", () => {
     await waitFor(() => expect(document.body.textContent).toContain("0.00000289"));
     await waitFor(() => expect(document.body.textContent).toContain("0.00000288"));
     await waitFor(() =>
-      expect(getByRole("button", { name: "Order book price level" }).textContent).toContain("0.00000001"),
+      expect(getByRole("button", { name: "Order book price level" }).textContent).toContain("0.00000001")
     );
   });
 
@@ -262,7 +270,7 @@ describe("SpotOrderBookPanel", () => {
 
     expect(queryByText("65,010.00")).toBeNull();
     expect(getByText("Loading…")).toBeTruthy();
-    await waitFor(() => expect(mDepth).toHaveBeenCalledWith("CETH-CUSD", 20));
+    await waitFor(() => expect(mDepth).toHaveBeenCalledWith("CETH-CUSD", 50));
 
     resolveNextDepth({ lastUpdateId: 2, asks: [["3501", "1"]], bids: [["3499", "1"]] });
     expect(await findAllByText("3,501.00")).toHaveLength(2);
