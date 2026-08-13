@@ -59,6 +59,17 @@ export const SPOT_MARKETS = [
     chartSymbol: "CETH-CBTC",
     chartSource: "native",
   },
+  {
+    routeSymbol: "CBTC-USX",
+    apiSymbol: "CBTC-USX",
+    displayBase: "CBTC",
+    displayQuote: "USX",
+    apiBase: "CBTC",
+    apiQuote: "USX",
+    // 第二个美元计价市场。图表读本所自有 K 线，不直连 Binance。
+    chartSymbol: "CBTC-USX",
+    chartSource: "native",
+  },
 ] as const satisfies readonly SpotMarket[];
 
 const DEFAULT_SPOT_MARKET = SPOT_MARKETS[0];
