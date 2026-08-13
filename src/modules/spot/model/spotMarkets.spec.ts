@@ -9,7 +9,19 @@ describe("SPOT_MARKETS", () => {
       { routeSymbol: "CETH-CUSD", apiSymbol: "CETH-CUSD" },
       { routeSymbol: "CC-CUSD", apiSymbol: "CC-CUSD" },
       { routeSymbol: "CETH-CBTC", apiSymbol: "CETH-CBTC" },
+      { routeSymbol: "CBTC-USX", apiSymbol: "CBTC-USX" },
     ]);
+  });
+
+  it("lists the USX-quoted CBTC pair off our own klines", () => {
+    const m = resolveSpotMarket("CBTC-USX");
+    expect(m.routeSymbol).toBe("CBTC-USX");
+    expect(m.displayBase).toBe("CBTC");
+    expect(m.displayQuote).toBe("USX");
+    expect(m.apiQuote).toBe("USX");
+    // 不直连 Binance —— 行情走本所 /api/v3/klines。
+    expect(m.chartSource).toBe("native");
+    expect(m.chartSymbol).toBe("CBTC-USX");
   });
 
   it("lists CC-CUSD so it appears in the market dropdown", () => {
