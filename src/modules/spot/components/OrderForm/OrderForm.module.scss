@@ -95,6 +95,26 @@
     background: #14151b;
     border: 0;
     font: 400 11px / 1 var(--ltr-font-family);
+    transition: color 150ms;
+
+    &::after {
+      position: absolute;
+      right: 0;
+      bottom: 1px;
+      left: 0;
+      width: 52%;
+      max-width: 52px;
+      height: 2px;
+      margin: 0 auto;
+      border-radius: 999px;
+      content: "";
+      background: var(--rocky-tab-active-gradient, linear-gradient(90deg, #f5a85f 0%, #b0d6ea 100%));
+      opacity: 0;
+      transform: scaleX(0);
+      transition:
+        transform 300ms ease-in-out,
+        opacity 300ms ease-in-out;
+    }
   }
 
   button:disabled {
@@ -113,17 +133,8 @@
     background: #22232b;
 
     &::after {
-      position: absolute;
-      right: 0;
-      bottom: 1px;
-      left: 0;
-      width: 52%;
-      max-width: 52px;
-      height: 2px;
-      margin: 0 auto;
-      border-radius: 999px;
-      content: "";
-      background: var(--rocky-tab-active-gradient, linear-gradient(90deg, #f5a85f 0%, #b0d6ea 100%));
+      opacity: 1;
+      transform: scaleX(1);
     }
   }
 }

@@ -204,6 +204,18 @@ describe("SpotOrderForm", () => {
     expect(marketType.getAttribute("aria-selected")).toBe("false");
   });
 
+  it("animates the order-type indicator like the futures panel", () => {
+    const source = readFileSync("src/modules/spot/components/OrderForm/OrderForm.module.scss", "utf8");
+    const tabsBlock = source.slice(source.indexOf(".orderTypeTabs {"), source.indexOf(".swapBody {"));
+
+    expect(tabsBlock).toContain("transform: scaleX(0);");
+    expect(tabsBlock).toContain("opacity: 0;");
+    expect(tabsBlock).toContain("transform 300ms ease-in-out");
+    expect(tabsBlock).toContain("opacity 300ms ease-in-out");
+    expect(tabsBlock).toContain("transform: scaleX(1);");
+    expect(tabsBlock).toContain("opacity: 1;");
+  });
+
   it("renders Swap with a balance slider, 0.5% slippage, and one fee breakdown", async () => {
     const view = render(<SpotOrderForm market={market} />);
 
