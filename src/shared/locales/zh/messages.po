@@ -2616,6 +2616,34 @@ msgstr "提現交易已取消。"
 msgid "Cancel"
 msgstr "取消"
 
+#: src/modules/lighter/components/BottomTabs/PositionsTab.tsx
+msgid "Close All Positions"
+msgstr "全部平倉"
+
+#: src/modules/lighter/components/BottomTabs/PositionsTab.tsx
+msgid "Close all open positions"
+msgstr "平倉全部未平倉倉位"
+
+#: src/modules/lighter/components/BottomTabs/PositionsTab.tsx
+msgid "Closing..."
+msgstr "平倉中..."
+
+#: src/modules/lighter/components/BottomTabs/PositionsTab.tsx
+msgid "Each position will be closed at the best available market price. This action cannot be undone."
+msgstr "系統將依目前最佳可成交價格逐筆平倉，此操作無法復原。"
+
+#: src/modules/lighter/components/BottomTabs/PositionsTab.tsx
+msgid "Submit close orders for all {0} open positions?"
+msgstr "確定要為 {0} 個未平倉倉位提交平倉委託嗎？"
+
+#: src/modules/lighter/components/BottomTabs/PositionsTab.tsx
+msgid "{0} close orders submitted"
+msgstr "已提交 {0} 筆平倉委託"
+
+#: src/modules/lighter/components/BottomTabs/PositionsTab.tsx
+msgid "{0} positions could not be closed"
+msgstr "有 {0} 個倉位無法平倉"
+
 #: src/modules/lighter/domain/synthetics/trade/utils/validation.ts
 msgid "Insufficient liquidity"
 msgstr "流動性不足"

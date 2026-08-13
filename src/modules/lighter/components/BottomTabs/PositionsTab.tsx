@@ -465,15 +465,33 @@ export function PositionsTab({ mode = "all" }: { mode?: BottomTabFilterMode }) {
         setIsVisible={setCloseAllConfirmOpen}
         label={i18n._(t`Close All Positions`)}
         qa="lighter-close-all-positions-modal"
+        className={styles.closeAllModal}
         contentClassName={styles.closeAllModalContent}
         primitBodyClassName={styles.closeAllModalBody}
       >
-        <p className={styles.closeAllPrompt}>
-          {i18n._(t`Submit close orders for all ${positions.length} open positions?`)}
-        </p>
-        <p className={styles.closeAllWarning}>
-          <Trans>Each position will be closed at the best available market price. This action cannot be undone.</Trans>
-        </p>
+        <div className={styles.closeAllSummary}>
+          <span className={styles.closeAllSummaryIcon} aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M8.5 8.5 5 5m0 0h3.25M5 5v3.25M15.5 8.5 19 5m0 0h-3.25M19 5v3.25M8.5 15.5 5 19m0 0h3.25M5 19v-3.25M15.5 15.5 19 19m0 0h-3.25M19 19v-3.25" />
+            </svg>
+          </span>
+          <div className={styles.closeAllSummaryCopy}>
+            <span className={styles.closeAllPositionCount}>{positions.length}</span>
+            <p className={styles.closeAllPrompt}>
+              {i18n._(t`Submit close orders for all ${positions.length} open positions?`)}
+            </p>
+          </div>
+        </div>
+        <div className={styles.closeAllWarning}>
+          <span className={styles.closeAllWarningIcon} aria-hidden="true">
+            !
+          </span>
+          <p>
+            <Trans>
+              Each position will be closed at the best available market price. This action cannot be undone.
+            </Trans>
+          </p>
+        </div>
         <div className={styles.closeAllModalActions}>
           <button type="button" className={styles.closeAllCancelButton} onClick={() => setCloseAllConfirmOpen(false)}>
             <Trans>Cancel</Trans>

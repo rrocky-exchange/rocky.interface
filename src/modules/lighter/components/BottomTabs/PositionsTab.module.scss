@@ -265,39 +265,158 @@
   animation: positions-close-spin 0.9s linear infinite;
 }
 
-.closeAllModalContent {
-  width: min(360px, calc(100vw - 32px));
+.closeAllModal {
+  :global(.Modal-backdrop) {
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(3px);
+  }
+
+  :global(.Modal-content.primit-popup-panel).closeAllModalContent {
+    width: min(420px, calc(100vw - 32px));
+    gap: 0 !important;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background:
+      radial-gradient(circle at 8% 0%, rgba(245, 168, 95, 0.08), transparent 34%) padding-box,
+      linear-gradient(#111218, #111218) padding-box,
+      var(--rocky-theme-gradient, linear-gradient(90deg, #f5a85f 0%, #b0d6ea 100%)) border-box;
+    box-shadow:
+      0 24px 64px rgba(0, 0, 0, 0.62),
+      0 0 24px rgba(245, 168, 95, 0.08);
+  }
+
+  :global(.Modal-header-wrapper--primit) {
+    padding: 18px 20px 16px;
+    border-bottom: 1px solid rgba(226, 231, 237, 0.08);
+  }
+
+  :global(.primit-popup__title-in-modal) {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    letter-spacing: 0.2px;
+    background: var(--rocky-theme-gradient, linear-gradient(90deg, #f5a85f 0%, #b0d6ea 100%));
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  :global(.Modal-close-button) {
+    width: 24px;
+    height: 24px;
+    color: #8b8e99;
+    border-radius: 4px;
+  }
+
+  :global(.Modal-close-button:hover) {
+    color: #f3f3f3;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  :global(.overflow-auto) {
+    overflow: visible !important;
+  }
 }
 
 .closeAllModalBody {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: 16px;
+  padding: 20px;
 }
 
-.closeAllPrompt,
-.closeAllWarning {
-  margin: 0;
+.closeAllSummary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.closeAllSummaryIcon {
+  display: inline-flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background:
+    linear-gradient(#1a1b22, #1a1b22) padding-box,
+    var(--rocky-theme-gradient, linear-gradient(90deg, #f5a85f 0%, #b0d6ea 100%)) border-box;
+  color: #e9c493;
+  box-shadow: inset 0 0 16px rgba(245, 168, 95, 0.06);
+
+  svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.closeAllSummaryCopy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.closeAllPositionCount {
+  color: #f3f3f3;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 26px;
+  font-variant-numeric: tabular-nums;
 }
 
 .closeAllPrompt {
-  color: #f3f3f3;
-  font-size: 13px;
-  line-height: 20px;
+  margin: 0;
+  color: #b4b7c2;
+  font-size: 12px;
+  line-height: 18px;
 }
 
 .closeAllWarning {
-  color: #8b8e99;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 76, 97, 0.2);
+  border-radius: 6px;
+  background: rgba(255, 56, 79, 0.06);
+  color: #a9abb4;
   font-size: 11px;
   line-height: 17px;
+
+  p {
+    margin: 0;
+  }
+}
+
+.closeAllWarningIcon {
+  display: inline-flex;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border: 1px solid rgba(255, 76, 97, 0.5);
+  border-radius: 50%;
+  color: #ff6376;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .closeAllModalActions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 4px;
+  gap: 10px;
 }
 
 .closeAllCancelButton,
@@ -305,9 +424,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 4px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 6px;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -318,24 +437,26 @@
 }
 
 .closeAllCancelButton {
-  border: 1px solid #343640;
-  background: #202129;
-  color: #c8cad2;
+  border: 1px solid #383a44;
+  background: #1c1d24;
+  color: #b8bbc5;
 
   &:hover {
-    border-color: #4a4d59;
-    background: #292b34;
+    border-color: #555864;
+    background: #24262e;
+    color: #f3f3f3;
   }
 }
 
 .closeAllConfirmButton {
-  border: 1px solid rgba(255, 76, 97, 0.65);
-  background: rgba(255, 76, 97, 0.14);
-  color: #ff6376;
+  border: 0;
+  background: var(--rocky-theme-gradient, linear-gradient(90deg, #f5a85f 0%, #b0d6ea 100%));
+  color: #111318;
+  box-shadow: 0 5px 16px rgba(245, 168, 95, 0.14);
 
   &:hover:not(:disabled) {
-    border-color: #ff6376;
-    background: rgba(255, 76, 97, 0.22);
+    filter: brightness(1.07);
+    box-shadow: 0 7px 20px rgba(245, 168, 95, 0.2);
   }
 
   &:disabled {

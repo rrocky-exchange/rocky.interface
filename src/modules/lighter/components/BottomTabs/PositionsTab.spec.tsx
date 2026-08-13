@@ -1,6 +1,7 @@
 import { setupI18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
 import { useSWRConfig } from "swr";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -195,5 +196,16 @@ describe("PositionsTab close all", () => {
     const view = renderPositions();
 
     expect((view.getByRole("button", { name: "Close all open positions" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("ships Traditional Chinese copy for the close-all flow", () => {
+    const catalog = readFileSync("src/shared/locales/zh/messages.po", "utf8");
+
+    expect(catalog).toContain('msgid "Close All Positions"\nmsgstr "全部平倉"');
+    expect(catalog).toContain('msgid "Closing..."\nmsgstr "平倉中..."');
+    expect(catalog).toContain(
+      'msgid "Submit close orders for all {0} open positions?"\nmsgstr "確定要為 {0} 個未平倉倉位提交平倉委託嗎？"'
+    );
+    expect(catalog).toContain('msgstr "系統將依目前最佳可成交價格逐筆平倉，此操作無法復原。"');
   });
 });
