@@ -238,7 +238,7 @@ export function BonusInviteModal({ open, onClose }: Props) {
           <aside className={styles.artPane} aria-hidden="true">
             <img
               className={styles.art}
-              src="/images/bonus/trial-funds-chest.png"
+              src="/images/bonus/trial-funds-core-v2.png"
               alt=""
               width="1122"
               height="1402"
