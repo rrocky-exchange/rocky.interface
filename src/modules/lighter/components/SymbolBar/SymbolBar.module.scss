@@ -96,10 +96,8 @@
   line-height: 16px;
 }
 .labelLink {
-  text-decoration: underline dotted;
-  text-underline-offset: 2px;
-  text-decoration-color: #717173;
-  cursor: help;
+  text-decoration: none;
+  cursor: default;
 }
 .value {
   font-size: 12px;
