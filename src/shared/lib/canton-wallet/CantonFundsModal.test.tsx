@@ -522,14 +522,20 @@ describe("CantonFundsModal", () => {
 
   it("shows exchange balances without waiting for the wallet balance request", async () => {
     mocks.fetchWalletBalanceSnapshot.mockReturnValue(new Promise(() => undefined));
-    mocks.fetchPlatformAccountBalances.mockResolvedValue({ CUSD: 1, CBTC: 0.000031, cETH: 0.0001, CC: 0 });
+    mocks.fetchPlatformAccountBalances.mockResolvedValue({
+      CUSD: 1,
+      CBTC: 0.000031,
+      cETH: 0.0001,
+      CC: 0,
+      USX: 0,
+    });
 
     render(<CantonFundsModal open onClose={vi.fn()} />);
 
     await waitFor(() =>
       expect(screen.getByText("4", { selector: "sub" }).parentElement?.textContent).toContain("0.0431")
     );
-    expect(screen.getAllByLabelText("Refreshing...")).toHaveLength(4);
+    expect(screen.getAllByLabelText("Refreshing...")).toHaveLength(5);
     const refreshButton = screen.getByRole("button", { name: "Refresh balances" });
     expect(refreshButton.hasAttribute("disabled")).toBe(false);
     expect(refreshButton.getAttribute("aria-busy")).toBe("true");
