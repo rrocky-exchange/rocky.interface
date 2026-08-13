@@ -19,6 +19,7 @@ const ORDER_BOOK_ROW_HEIGHT = 20;
 const ORDER_BOOK_HEADER_HEIGHT = 28;
 const ORDER_BOOK_MID_HEIGHT = 28;
 const MAX_ORDER_BOOK_ROWS = 100;
+const RECENT_TRADES_LIMIT = 100;
 const DEFAULT_DATA_PANEL_HEIGHT = 656;
 
 export function calculateSpotOrderBookRowCount(dataPanelHeight: number, view: BookView): number {
@@ -147,7 +148,9 @@ function BookBody({
 }
 
 function TradesBody({ market, priceDigits }: { market: SpotMarket; priceDigits: number }) {
-  const { data } = usePolling<Trade[]>(() => spotApi.trades(market.apiSymbol, 30), 1500, [market.apiSymbol]);
+  const { data } = usePolling<Trade[]>(() => spotApi.trades(market.apiSymbol, RECENT_TRADES_LIMIT), 1500, [
+    market.apiSymbol,
+  ]);
   if (!data || data.length === 0)
     return (
       <div className={styles.empty}>
@@ -155,7 +158,7 @@ function TradesBody({ market, priceDigits }: { market: SpotMarket; priceDigits: 
       </div>
     );
   return (
-    <div className={styles.rows}>
+    <div className={styles.rows} data-testid="spot-recent-trades-rows">
       {data.map((t) => {
         const takerBuy = !t.isBuyerMaker;
         const cls = takerBuy ? styles.bid : styles.ask;

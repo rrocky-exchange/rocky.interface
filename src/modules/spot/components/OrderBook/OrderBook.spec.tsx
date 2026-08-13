@@ -4,6 +4,7 @@ import { setupI18n } from "@lingui/core";
 import { msg } from "@lingui/macro";
 import { I18nProvider } from "@lingui/react";
 import { cleanup, fireEvent, waitFor } from "@testing-library/react";
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 
 vi.mock("../../api/spotClient", async () => {
@@ -58,6 +59,16 @@ const twoSidedDepth = {
     ["64970.00", "0.006"],
   ] as [string, string][],
 };
+
+const recentTrades = Array.from({ length: 60 }, (_, index) => ({
+  id: String(index),
+  price: String(65000 - index),
+  qty: "0.001",
+  quoteQty: "65",
+  time: 1_700_000_000_000 - index * 1_000,
+  isBuyerMaker: index % 2 === 0,
+  isBestMatch: true,
+}));
 
 beforeEach(() => {
   mMarkets.mockResolvedValue([
@@ -168,7 +179,31 @@ describe("SpotOrderBookPanel", () => {
     fireEvent.click(getByRole("tab", { name: "Recent Trades" }));
 
     await findByText("No trades yet");
-    await waitFor(() => expect(mTrades).toHaveBeenCalledWith("CBTC-CUSD", 30));
+    await waitFor(() => expect(mTrades).toHaveBeenCalledWith("CBTC-CUSD", 100));
+  });
+
+  it("requests and renders enough recent trades to fill tall panels", async () => {
+    mDepth.mockResolvedValue(twoSidedDepth);
+    mTrades.mockResolvedValue(recentTrades);
+    const { findByText, getByRole, getByTestId } = render(<SpotOrderBookPanel market={market} />);
+    await findByText("65,010.00");
+
+    fireEvent.click(getByRole("tab", { name: "Recent Trades" }));
+
+    await waitFor(() => expect(mTrades).toHaveBeenCalledWith("CBTC-CUSD", 100));
+    await waitFor(() => expect(getByTestId("spot-recent-trades-rows").children).toHaveLength(60));
+  });
+
+  it("animates the order book tabs with the same transition as the trading tabs", () => {
+    const source = readFileSync("src/modules/spot/components/OrderBook/OrderBook.module.scss", "utf8");
+    const tabBlock = source.slice(source.indexOf(".tab::after"), source.indexOf(".bookViews {"));
+
+    expect(tabBlock).toContain("transform: scaleX(0);");
+    expect(tabBlock).toContain("opacity: 0;");
+    expect(tabBlock).toContain("transform 300ms ease-in-out");
+    expect(tabBlock).toContain("opacity 300ms ease-in-out");
+    expect(tabBlock).toContain("transform: scaleX(1);");
+    expect(tabBlock).toContain("opacity: 1;");
   });
 
   it("uses roving focus and arrow keys across the order book tabs", async () => {
