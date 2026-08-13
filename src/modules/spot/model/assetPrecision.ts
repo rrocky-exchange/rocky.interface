@@ -7,6 +7,7 @@ export const DEFAULT_SPOT_ASSET_PRECISIONS: SpotAssetPrecisions = {
   CBTC: 8,
   CETH: 18,
   CC: 10,
+  USX: 10,
 };
 
 function normalizedAsset(asset: string): string {
