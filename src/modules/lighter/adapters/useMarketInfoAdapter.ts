@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useApiTicker, usePrimitFundingRate, usePrimitMarkets } from "modules/lighter/api/hooks";
 import { useChainId } from "lib/chains";
 import { useTradeState } from "modules/lighter/store/TradeStateContext";
-import { displayOpenInterestUsd } from "modules/lighter/utils/demoOpenInterest";
 
 export type LighterMarketInfo = {
   symbol: string;
@@ -88,13 +87,7 @@ export function useMarketInfoAdapter(): LighterMarketInfo {
   }, [effectiveMarkPrice]);
 
   return useMemo(() => {
-    // Display-only demo uplift; see utils/demoOpenInterest.ts. Order placement,
-    // margin, liquidation and funding all read the backend value, not this.
-    const openInterestUsd = displayOpenInterestUsd(
-      safeNumber(ticker?.open_interest),
-      symbol ?? "BTC",
-      Date.now()
-    );
+    const openInterestUsd = safeNumber(ticker?.open_interest);
     const perHour = safeNumber(fundingRateData?.funding_rate_per_hour);
     const tickerFundingRate = safeNumber(ticker?.funding_rate);
     const funding1hPct = perHour != null ? perHour * 100 : tickerFundingRate != null ? tickerFundingRate * 100 : null;
