@@ -3,6 +3,10 @@ import { useLingui } from "@lingui/react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { transferSpotBalance } from "@/shared/lib/canton-wallet/funds";
+import {
+  limitTransferAmountInput,
+  truncateTransferAmount,
+} from "@/shared/lib/canton-wallet/transferPrecision";
 import { useCantonSession } from "@/shared/lib/canton-wallet/useCantonSession";
 
 import styles from "./AccountsPanel.module.scss";
@@ -115,13 +119,13 @@ export function AccountsPanel() {
             value={transferAmount}
             disabled={transferBusy}
             className={styles.transferInput}
-            onChange={(event) => setTransferAmount(event.target.value)}
+            onChange={(event) => setTransferAmount(limitTransferAmountInput(event.target.value))}
           />
           <button
             type="button"
             className={styles.maxButton}
             disabled={transferBusy || fundingAvailable == null || fundingAvailable <= 0}
-            onClick={() => setTransferAmount(String(fundingAvailable))}
+            onClick={() => setTransferAmount(truncateTransferAmount(String(fundingAvailable)))}
           >
             MAX
           </button>

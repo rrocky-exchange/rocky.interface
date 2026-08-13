@@ -4,11 +4,15 @@ import BigNumber from "bignumber.js";
 import { useState } from "react";
 
 import { transferSpotBalance } from "@/shared/lib/canton-wallet/funds";
-import { useCantonSession } from "@/shared/lib/canton-wallet/useCantonSession";
 import cbtcIconSrc from "@/shared/lib/canton-wallet/token-icons/cBTC.webp";
 import ccIconSrc from "@/shared/lib/canton-wallet/token-icons/CC.webp";
 import cethIconSrc from "@/shared/lib/canton-wallet/token-icons/cETH.webp";
 import cusdIconSrc from "@/shared/lib/canton-wallet/token-icons/CUSD.png";
+import {
+  limitTransferAmountInput,
+  truncateTransferAmount,
+} from "@/shared/lib/canton-wallet/transferPrecision";
+import { useCantonSession } from "@/shared/lib/canton-wallet/useCantonSession";
 
 import styles from "./Accounts.module.scss";
 import { useSpotAccount } from "../../hooks/useSpotAccount";
@@ -16,6 +20,7 @@ import { useSpotAssetPrecisions } from "../../hooks/useSpotAssetPrecisions";
 import {
   formatSpotAssetAmount,
   hasSpotAssetPrecision,
+  spotAssetPrecision,
   type SpotAssetPrecisions,
 } from "../../model/assetPrecision";
 import { SPOT_MARKETS, type SpotMarket, toSpotDisplayAsset } from "../../model/spotMarkets";
@@ -204,6 +209,7 @@ export function SpotAccountsPanel({
       )
     : "0";
   const maxTransferAmount = quoteBalance?.free?.trim() ?? "";
+  const transferDecimals = spotAssetPrecision("CUSD", precisions);
   const onTransfer = async (direction: "toSpot" | "toFunding") => {
     setXferBusy(true);
     setXferErr(null);
@@ -257,14 +263,16 @@ export function SpotAccountsPanel({
               inputMode="decimal"
               placeholder={i18n._(t`Amount`)}
               value={xferAmount}
-              onChange={(event) => setXferAmount(event.target.value)}
+              onChange={(event) =>
+                setXferAmount(limitTransferAmountInput(event.target.value, transferDecimals))
+              }
               disabled={xferBusy}
             />
             <button
               type="button"
               className={styles.maxButton}
               disabled={xferBusy || !maxTransferAmount || new BigNumber(maxTransferAmount).lte(0)}
-              onClick={() => setXferAmount(maxTransferAmount)}
+              onClick={() => setXferAmount(truncateTransferAmount(maxTransferAmount, transferDecimals))}
             >
               MAX
             </button>

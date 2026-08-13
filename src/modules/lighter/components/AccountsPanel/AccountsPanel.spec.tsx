@@ -125,6 +125,22 @@ describe("AccountsPanel", () => {
     expect(amount.value).toBe("3.09");
   });
 
+  it("truncates MAX and input changes to the supported CUSD precision", () => {
+    mAvailable.mockReturnValue({
+      available: 0.20134151405,
+      loading: false,
+      setAvailable: mSetAvailable,
+    });
+    const view = renderPanel();
+    const amount = view.getByRole("textbox", { name: "Transfer amount" }) as HTMLInputElement;
+
+    fireEvent.click(view.getByRole("button", { name: "MAX" }));
+    expect(amount.value).toBe("0.201341514");
+
+    fireEvent.change(amount, { target: { value: "1.12345678909" } });
+    expect(amount.value).toBe("1.1234567890");
+  });
+
   it("submits CUSD transfers in both directions and updates the futures balance", async () => {
     const view = renderPanel();
     const amount = view.getByRole("textbox", { name: "Transfer amount" });

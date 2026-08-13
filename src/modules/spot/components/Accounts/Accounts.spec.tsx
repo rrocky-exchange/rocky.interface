@@ -179,6 +179,33 @@ describe("SpotAccountsPanel", () => {
     expect(queryByText("1.1453822379697668")).toBeNull();
   });
 
+  it("truncates transfer MAX and input changes to the configured CUSD precision", () => {
+    mSpotAccount.mockReturnValue({
+      ready: true,
+      account: account("0.20134151405"),
+      err: null,
+      refetch: vi.fn(),
+    });
+    mSession.mockReturnValue({
+      connected: true,
+      locked: false,
+      token: "t",
+      party: "p1",
+      username: "u",
+      avatar: "",
+      provider: "rocky",
+    });
+
+    const view = render(<SpotAccountsPanel market={market} />);
+    const amount = view.getByLabelText("Transfer amount") as HTMLInputElement;
+
+    fireEvent.click(view.getByRole("button", { name: "MAX" }));
+    expect(amount.value).toBe("0.201341514");
+
+    fireEvent.change(amount, { target: { value: "1.12345678909" } });
+    expect(amount.value).toBe("1.1234567890");
+  });
+
   it("renders each supported token icon before its balance symbol", () => {
     const balances = account("1", "0", "0.1", "0.2");
     mSpotAccount.mockReturnValue({
