@@ -2,6 +2,7 @@ import cx from "classnames";
 import { useCallback, useMemo, useState } from "react";
 
 import { CHAIN_ID_TO_NETWORK_ICON } from "config/icons";
+import ccIconSrc from "lib/canton-wallet/token-icons/CC.webp";
 import { tryImportImage } from "lib/legacy";
 
 import "./TokenIcon.scss";
@@ -15,6 +16,8 @@ function getIconUrlPath(symbol) {
 }
 
 function getIconSource(symbol: string): string | undefined {
+  if (symbol.trim().toUpperCase() === "CC") return ccIconSrc;
+
   return tryImportImage(getIconUrlPath(symbol));
 }
 

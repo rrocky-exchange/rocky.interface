@@ -4,6 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("config/icons", () => ({
   CHAIN_ID_TO_NETWORK_ICON: {},
 }));
+vi.mock("lib/canton-wallet/token-icons/CC.webp", () => ({
+  default: "/assets/CC.webp",
+}));
 vi.mock("lib/legacy", () => ({
   tryImportImage: (name: string) => (name === "ic_btc.svg" || name === "ic_eth.svg" ? `/assets/${name}` : undefined),
 }));
@@ -17,6 +20,13 @@ describe("TokenIcon", () => {
     const { container, getByRole } = render(<TokenIcon symbol={symbol} displaySize={16} />);
 
     expect(getByRole("img", { name: symbol })).toBeTruthy();
+    expect(container.querySelector('[data-qa="token-icon-fallback"]')).toBeNull();
+  });
+
+  it("uses the packaged CC artwork when the backend does not return an icon", () => {
+    const { container, getByRole } = render(<TokenIcon symbol="CC" displaySize={16} />);
+
+    expect(getByRole("img", { name: "CC" }).getAttribute("src")).toBe("/assets/CC.webp");
     expect(container.querySelector('[data-qa="token-icon-fallback"]')).toBeNull();
   });
 

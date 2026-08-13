@@ -4,11 +4,14 @@ import { useCallback, useMemo, useState } from "react";
 import { useSWRConfig } from "swr";
 
 import { useClosePositionHandler } from "@/modules/lighter/api";
+import { closePosition as submitPositionClose } from "@/modules/lighter/api/custom/client";
 import type { ClosePositionRequest } from "@/modules/lighter/api/types";
 import { POSITION_TPSL_ENABLED } from "@/modules/lighter/config/tradingFeatures";
 import { useCantonSession } from "@/shared/lib/canton-wallet/useCantonSession";
 import { useChainId } from "lib/chains";
 import { helperToast } from "lib/helperToast";
+
+import Modal from "components/Modal/Modal";
 
 import type { BottomTabFilterMode } from "./BottomTabs";
 import styles from "./PositionsTab.module.scss";
@@ -151,6 +154,19 @@ function formatPercent(value: number | null | undefined) {
   return `(${value >= 0 ? "+" : ""}${value.toFixed(2)}%)`;
 }
 
+function buildCloseRequest(position: LighterPosition): ClosePositionRequest | null {
+  if (!position.positionId || !position.side || !(position.sizeTokenAmount > 0) || !(position.markPrice > 0)) {
+    return null;
+  }
+
+  return {
+    symbol: position.symbol,
+    side: position.side,
+    qty: String(position.sizeTokenAmount),
+    markPrice: String(position.markPrice),
+  };
+}
+
 function toRow(position: LighterPosition): PositionRow {
   return {
     positionId: position.positionId,
@@ -188,6 +204,8 @@ export function PositionsTab({ mode = "all" }: { mode?: BottomTabFilterMode }) {
   const { closePositionViaApi, isReady: isCloseReady } = useClosePositionHandler();
   const [editingTpSlPositionKey, setEditingTpSlPositionKey] = useState<string | undefined>();
   const [closingPositionId, setClosingPositionId] = useState<string | undefined>();
+  const [closeAllConfirmOpen, setCloseAllConfirmOpen] = useState(false);
+  const [isClosingAll, setIsClosingAll] = useState(false);
 
   const handleClosePosition = useCallback(
     async (positionId: string) => {
@@ -198,19 +216,14 @@ export function PositionsTab({ mode = "all" }: { mode?: BottomTabFilterMode }) {
       // close-by-id endpoint), so we need the position's symbol/side/qty/
       // markPrice, not just its USD value -- look up the full record.
       const position = positions.find((p) => p.positionId === positionId);
-      if (!position || !position.side || !(position.sizeTokenAmount > 0) || !(position.markPrice > 0)) {
+      const closeRequest = position ? buildCloseRequest(position) : null;
+      if (!position || !closeRequest) {
         helperToast.error(t`Unable to close position: missing symbol, side, size, or mark price`);
         return;
       }
 
       setClosingPositionId(positionId);
       try {
-        const closeRequest: ClosePositionRequest = {
-          symbol: position.symbol,
-          side: position.side,
-          qty: String(position.sizeTokenAmount),
-          markPrice: String(position.markPrice),
-        };
         await closePositionViaApi(positionId, closeRequest);
         // 手动触发持仓/订单 SWR 重算,不用等 2s 轮询;与 ModifyOrderModal 内的 mutate 保持一致。
         await Promise.all([
@@ -225,6 +238,51 @@ export function PositionsTab({ mode = "all" }: { mode?: BottomTabFilterMode }) {
     },
     [accountKey, chainId, closePositionViaApi, closingPositionId, isCloseReady, mutate, positions]
   );
+
+  const handleCloseAllPositions = useCallback(async () => {
+    if (!accountKey || !isCloseReady || closingPositionId || isClosingAll || positions.length === 0) return;
+
+    const positionsToClose = [...positions];
+    setCloseAllConfirmOpen(false);
+    setIsClosingAll(true);
+
+    let submittedCount = 0;
+    let failedCount = 0;
+
+    try {
+      // The backend has no batch-close endpoint. Submit the same opposing
+      // order used by each row, sequentially so one rejection cannot cancel
+      // the rest or overload the order endpoint.
+      for (const position of positionsToClose) {
+        const closeRequest = buildCloseRequest(position);
+        if (!closeRequest) {
+          failedCount += 1;
+          continue;
+        }
+
+        try {
+          await submitPositionClose(chainId, position.positionId, closeRequest, accountKey);
+          submittedCount += 1;
+        } catch (_error) {
+          failedCount += 1;
+        }
+      }
+
+      if (submittedCount > 0) {
+        await Promise.allSettled([
+          mutate(["primit-positions", chainId, accountKey], undefined, { revalidate: true }),
+          mutate(["primit-orders", chainId, accountKey], undefined, { revalidate: true }),
+        ]);
+        helperToast.success(t`${submittedCount} close orders submitted`);
+      }
+
+      if (failedCount > 0) {
+        helperToast.error(t`${failedCount} positions could not be closed`);
+      }
+    } finally {
+      setIsClosingAll(false);
+    }
+  }, [accountKey, chainId, closingPositionId, isCloseReady, isClosingAll, mutate, positions]);
 
   const filteredPositions = useMemo(() => {
     return positions.filter((position) => {
@@ -292,7 +350,22 @@ export function PositionsTab({ mode = "all" }: { mode?: BottomTabFilterMode }) {
               </th>
             )}
             <th>
-              <Trans>Close All</Trans>
+              <button
+                type="button"
+                className={styles.closeAllButton}
+                disabled={!isCloseReady || positions.length === 0 || Boolean(closingPositionId) || isClosingAll}
+                aria-label={i18n._(t`Close all open positions`)}
+                onClick={() => setCloseAllConfirmOpen(true)}
+              >
+                {isClosingAll ? (
+                  <>
+                    <CloseSpinnerIcon />
+                    <Trans>Closing...</Trans>
+                  </>
+                ) : (
+                  <Trans>Close All</Trans>
+                )}
+              </button>
             </th>
           </tr>
         </thead>
@@ -386,6 +459,35 @@ export function PositionsTab({ mode = "all" }: { mode?: BottomTabFilterMode }) {
       {POSITION_TPSL_ENABLED && (
         <TpSlPositionModal position={editingPosition} onClose={() => setEditingTpSlPositionKey(undefined)} />
       )}
+
+      <Modal
+        isVisible={closeAllConfirmOpen}
+        setIsVisible={setCloseAllConfirmOpen}
+        label={i18n._(t`Close All Positions`)}
+        qa="lighter-close-all-positions-modal"
+        contentClassName={styles.closeAllModalContent}
+        primitBodyClassName={styles.closeAllModalBody}
+      >
+        <p className={styles.closeAllPrompt}>
+          {i18n._(t`Submit close orders for all ${positions.length} open positions?`)}
+        </p>
+        <p className={styles.closeAllWarning}>
+          <Trans>Each position will be closed at the best available market price. This action cannot be undone.</Trans>
+        </p>
+        <div className={styles.closeAllModalActions}>
+          <button type="button" className={styles.closeAllCancelButton} onClick={() => setCloseAllConfirmOpen(false)}>
+            <Trans>Cancel</Trans>
+          </button>
+          <button
+            type="button"
+            className={styles.closeAllConfirmButton}
+            disabled={!isCloseReady || positions.length === 0}
+            onClick={() => void handleCloseAllPositions()}
+          >
+            <Trans>Close All</Trans>
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }

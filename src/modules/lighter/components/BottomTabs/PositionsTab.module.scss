@@ -50,6 +50,44 @@
   text-align: right;
 }
 
+.closeAllButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ff4c61;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  transition:
+    color 120ms,
+    opacity 120ms;
+
+  &:hover:not(:disabled) {
+    color: #ff7485;
+  }
+
+  &:focus-visible {
+    outline: 1px solid #ff4c61;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .actionIcon {
+    width: 12px;
+    min-width: 12px;
+    height: 12px;
+  }
+}
+
 .marketCell {
   position: relative;
   display: inline-flex;
@@ -225,6 +263,85 @@
 
 .loadingSpinner {
   animation: positions-close-spin 0.9s linear infinite;
+}
+
+.closeAllModalContent {
+  width: min(360px, calc(100vw - 32px));
+}
+
+.closeAllModalBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.closeAllPrompt,
+.closeAllWarning {
+  margin: 0;
+}
+
+.closeAllPrompt {
+  color: #f3f3f3;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.closeAllWarning {
+  color: #8b8e99;
+  font-size: 11px;
+  line-height: 17px;
+}
+
+.closeAllModalActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.closeAllCancelButton,
+.closeAllConfirmButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 120ms,
+    border-color 120ms,
+    opacity 120ms;
+}
+
+.closeAllCancelButton {
+  border: 1px solid #343640;
+  background: #202129;
+  color: #c8cad2;
+
+  &:hover {
+    border-color: #4a4d59;
+    background: #292b34;
+  }
+}
+
+.closeAllConfirmButton {
+  border: 1px solid rgba(255, 76, 97, 0.65);
+  background: rgba(255, 76, 97, 0.14);
+  color: #ff6376;
+
+  &:hover:not(:disabled) {
+    border-color: #ff6376;
+    background: rgba(255, 76, 97, 0.22);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
 }
 
 @keyframes positions-close-spin {
