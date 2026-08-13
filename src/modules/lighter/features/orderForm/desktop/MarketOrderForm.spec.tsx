@@ -1,6 +1,7 @@
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // @ts-expect-error The Lingui Vite loader provides PO modules at runtime.
@@ -64,6 +65,21 @@ i18n.load("en", {});
 i18n.activate("en");
 
 describe("MarketOrderForm order propagation", () => {
+  it("renders the disconnected CTA full-bleed without a transparent edge seam", () => {
+    const { container } = render(
+      <I18nProvider i18n={i18n}>
+        <MarketOrderForm side="buy" isConnected={false} leverage={10} marginMode="cross" />
+      </I18nProvider>
+    );
+
+    expect(within(container).getByRole("button", { name: /Connect Wallet/i })).toBeTruthy();
+
+    const source = readFileSync("src/modules/lighter/styles/global.scss", "utf8");
+    expect(source).toMatch(
+      /\.ltr-form__submit--connect\s*\{[^}]*width:\s*calc\(100% \+ 24px\);[^}]*margin-right:\s*-12px;[^}]*margin-left:\s*-12px;[^}]*border:\s*0;/
+    );
+  });
+
   it("passes its live effective market price to placeOrder", async () => {
     const { container } = render(
       <I18nProvider i18n={i18n}>

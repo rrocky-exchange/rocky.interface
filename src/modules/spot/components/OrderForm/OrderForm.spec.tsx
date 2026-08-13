@@ -686,7 +686,7 @@ describe("SpotOrderForm", () => {
 
     const source = readFileSync("src/modules/spot/components/OrderForm/OrderForm.module.scss", "utf8");
     expect(source).toMatch(
-      /\.connect\s*\{[^}]*width:\s*calc\(100% \+ 24px\);[^}]*margin-right:\s*-12px;[^}]*margin-left:\s*-12px;[^}]*background:\s*var\(--rocky-tab-active-gradient,\s*linear-gradient\(90deg,\s*#f5a85f 0%,\s*#b0d6ea 100%\)\);[^}]*color:\s*#17110a;[^}]*font-weight:\s*600;/
+      /\.connect\s*\{[^}]*width:\s*calc\(100% \+ 24px\);[^}]*margin-right:\s*-12px;[^}]*margin-left:\s*-12px;[^}]*border:\s*0;[^}]*background:\s*var\(--rocky-tab-active-gradient,\s*linear-gradient\(90deg,\s*#f5a85f 0%,\s*#b0d6ea 100%\)\);[^}]*color:\s*#17110a;[^}]*font-weight:\s*600;/
     );
   });
 
