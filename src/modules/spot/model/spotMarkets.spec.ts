@@ -10,7 +10,27 @@ describe("SPOT_MARKETS", () => {
       { routeSymbol: "CC-CUSD", apiSymbol: "CC-CUSD" },
       { routeSymbol: "CETH-CBTC", apiSymbol: "CETH-CBTC" },
       { routeSymbol: "CBTC-USX", apiSymbol: "CBTC-USX" },
+      { routeSymbol: "ACC-USDCB", apiSymbol: "ACC-USDCB" },
     ]);
+  });
+
+  it("lists aCC/USDC.B with a dot-free route symbol despite the dotted quote asset name", () => {
+    const m = resolveSpotMarket("ACC-USDCB");
+    expect(m.routeSymbol).toBe("ACC-USDCB");
+    expect(m.apiSymbol).toBe("ACC-USDCB");
+    expect(m.displayBase).toBe("aCC");
+    expect(m.displayQuote).toBe("USDC.B");
+    expect(m.apiBase).toBe("ACC");
+    expect(m.apiQuote).toBe("USDCB");
+    expect(m.chartSource).toBe("native"); // no Binance listing
+    expect(m.chartSymbol).toBe("ACC-USDCB");
+    // The dot in "USDC.B" is display-only: a dot in a market symbol breaks NATS
+    // subject routing and the matching engine's character whitelist, so the route
+    // (and every market-scoped endpoint keyed on it) must stay dot-free even though
+    // the display quote keeps the dot.
+    expect(m.routeSymbol).not.toContain(".");
+    expect(m.apiSymbol).not.toContain(".");
+    expect(m.displayQuote).toContain(".");
   });
 
   it("lists the USX-quoted CBTC pair off our own klines", () => {

@@ -518,6 +518,8 @@ describe("CantonFundsModal", () => {
       cETH: 0.0001,
       CC: 0,
       USX: 0,
+      aCC: 0,
+      "USDC.B": 0,
     });
 
     render(<CantonFundsModal open onClose={vi.fn()} />);
@@ -525,7 +527,9 @@ describe("CantonFundsModal", () => {
     await waitFor(() =>
       expect(screen.getByText("4", { selector: "sub" }).parentElement?.textContent).toContain("0.0431")
     );
-    expect(screen.getAllByLabelText("Refreshing...")).toHaveLength(5);
+    // One spinner per row in the (now seven-asset) table while the wallet balance request
+    // is still pending — this count is not caught by tsc, only by running the DOM test.
+    expect(screen.getAllByLabelText("Refreshing...")).toHaveLength(7);
     const refreshButton = screen.getByRole("button", { name: "Refresh balances" });
     expect(refreshButton.hasAttribute("disabled")).toBe(false);
     expect(refreshButton.getAttribute("aria-busy")).toBe("true");

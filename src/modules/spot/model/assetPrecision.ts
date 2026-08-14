@@ -8,6 +8,10 @@ export const DEFAULT_SPOT_ASSET_PRECISIONS: SpotAssetPrecisions = {
   CETH: 18,
   CC: 10,
   USX: 10,
+  // Keyed as "ACC" (upper-cased, like "CETH" for display symbol "cETH") because
+  // normalizedAsset() below upper-cases every lookup before hitting this map.
+  ACC: 10,
+  "USDC.B": 10,
 };
 
 function normalizedAsset(asset: string): string {

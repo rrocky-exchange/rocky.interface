@@ -86,6 +86,8 @@ const EMPTY_PLATFORM_BALANCES: PlatformAccountBalances = {
   cETH: null,
   CC: null,
   USX: null,
+  aCC: null,
+  "USDC.B": null,
 };
 const CANTON_ASSET_ICON_SOURCES: Record<CantonFundsAsset, string> = {
   CUSD: cusdIconSrc,
@@ -94,6 +96,10 @@ const CANTON_ASSET_ICON_SOURCES: Record<CantonFundsAsset, string> = {
   CC: ccIconSrc,
   // USX reuses the CUSD artwork for now, matching the backend's /v1/token-icons/USX behavior.
   USX: cusdIconSrc,
+  // aCC reuses the CC artwork for now; the backend also serves a real icon at /v1/token-icons/aCC.
+  aCC: ccIconSrc,
+  // USDC.B reuses the CUSD artwork for now; the backend also serves a real icon at /v1/token-icons/USDC.B.
+  "USDC.B": cusdIconSrc,
 };
 
 export function CantonFundsModal({ open, onClose }: Props) {

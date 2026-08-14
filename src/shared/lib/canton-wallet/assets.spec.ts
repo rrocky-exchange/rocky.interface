@@ -4,7 +4,15 @@ import { CANTON_FUNDING_ASSETS, getCantonFundingAsset, walletFacingAssetSymbol }
 
 describe("Canton funding assets", () => {
   it("exposes CUSD as the only dollar funding asset with its registry identity", () => {
-    expect(CANTON_FUNDING_ASSETS.map(({ symbol }) => symbol)).toEqual(["CUSD", "CBTC", "cETH", "CC", "USX"]);
+    expect(CANTON_FUNDING_ASSETS.map(({ symbol }) => symbol)).toEqual([
+      "CUSD",
+      "CBTC",
+      "cETH",
+      "CC",
+      "USX",
+      "aCC",
+      "USDC.B",
+    ]);
     expect(getCantonFundingAsset("CUSD")).toMatchObject({
       apiSymbol: "CUSD",
       instrumentAdmin:
@@ -16,7 +24,15 @@ describe("Canton funding assets", () => {
   });
 
   it("exposes USX as a second dollar funding asset with a distinct instrument", () => {
-    expect(CANTON_FUNDING_ASSETS.map(({ symbol }) => symbol)).toEqual(["CUSD", "CBTC", "cETH", "CC", "USX"]);
+    expect(CANTON_FUNDING_ASSETS.map(({ symbol }) => symbol)).toEqual([
+      "CUSD",
+      "CBTC",
+      "cETH",
+      "CC",
+      "USX",
+      "aCC",
+      "USDC.B",
+    ]);
     expect(getCantonFundingAsset("USX")).toMatchObject({
       apiSymbol: "USX",
       // Same registrar as CUSD, only the instrumentId differs.
@@ -28,5 +44,44 @@ describe("Canton funding assets", () => {
     expect(walletFacingAssetSymbol("USX")).toBe("USX");
     // The two stablecoins must never be mistaken for one another.
     expect(walletFacingAssetSymbol("481871d4-ca56-42a8-b2d3-4b7d28742946")).toBe("CUSD");
+  });
+
+  it("exposes aCC and USDC.B for the ACC-USDCB spot listing", () => {
+    expect(CANTON_FUNDING_ASSETS.map(({ symbol }) => symbol)).toEqual([
+      "CUSD",
+      "CBTC",
+      "cETH",
+      "CC",
+      "USX",
+      "aCC",
+      "USDC.B",
+    ]);
+    expect(getCantonFundingAsset("aCC")).toMatchObject({
+      apiSymbol: "aCC",
+      instrumentAdmin: "acme-lp::1220a7daf7140e112f15a46f2daa52fe9c8651024ff8705bb23c494275dd02209596",
+      instrumentId: "aCC",
+    });
+    expect(getCantonFundingAsset("USDC.B")).toMatchObject({
+      apiSymbol: "USDC.B",
+      instrumentAdmin:
+        "cantonwallet-asset-relayer-instrument-operator::12202e6dd1f885994b22ca64e10582328bcd1a31b4fe69bf529982d31d57c8cab71c",
+      instrumentId: "USDC.B",
+    });
+  });
+
+  it("recognizes aCC case-insensitively without colliding with CC", () => {
+    expect(walletFacingAssetSymbol("aCC")).toBe("aCC");
+    expect(walletFacingAssetSymbol("ACC")).toBe("aCC");
+    expect(walletFacingAssetSymbol("acc")).toBe("aCC");
+    // CC must keep resolving to plain CC, not be swallowed by the new "ACC" branch.
+    expect(walletFacingAssetSymbol("CC")).toBe("CC");
+  });
+
+  it("keeps the dot in USDC.B through wallet-facing normalization", () => {
+    // walletFacingAssetSymbol strips whitespace/_/- via /[\s_-]/g but does NOT strip dots,
+    // so "USDC.B" must normalize to itself, not collapse to a dot-free "USDCB".
+    expect(walletFacingAssetSymbol("USDC.B")).toBe("USDC.B");
+    expect(walletFacingAssetSymbol("usdc.b")).toBe("USDC.B");
+    expect(walletFacingAssetSymbol("  USDC.B  ")).toBe("USDC.B");
   });
 });
