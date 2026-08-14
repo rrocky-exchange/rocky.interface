@@ -440,6 +440,8 @@ export async function fetchPlatformAccountBalances(): Promise<PlatformAccountBal
     cETH: null,
     CC: null,
     USX: null,
+    aCC: null,
+    "USDC.B": null,
   });
 }
 

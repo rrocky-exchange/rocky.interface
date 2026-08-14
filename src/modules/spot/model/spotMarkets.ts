@@ -70,6 +70,19 @@ export const SPOT_MARKETS = [
     chartSymbol: "CBTC-USX",
     chartSource: "native",
   },
+  {
+    routeSymbol: "ACC-USDCB",
+    apiSymbol: "ACC-USDCB",
+    displayBase: "aCC",
+    displayQuote: "USDC.B",
+    apiBase: "ACC",
+    apiQuote: "USDCB",
+    // "USDC.B" 的点号只存在于展示层：点号会破坏 NATS 主题路由和撮合引擎的字符白名单，
+    // 所以后端在所有 market-scoped 接口上都用不带点的 "ACC-USDCB" 作为 key。
+    // 无 Binance 上市 → 图表读本所自有 K 线，不直连 Binance。
+    chartSymbol: "ACC-USDCB",
+    chartSource: "native",
+  },
 ] as const satisfies readonly SpotMarket[];
 
 const DEFAULT_SPOT_MARKET = SPOT_MARKETS[0];

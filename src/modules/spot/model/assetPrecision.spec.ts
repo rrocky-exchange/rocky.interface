@@ -26,6 +26,16 @@ describe("spot asset precision", () => {
     expect(spotAssetPrecision("USX")).toBe(10);
   });
 
+  it("uses aCC/USDC.B's registered ten decimals before metadata loads", () => {
+    // spotAssetPrecision normalizes via .trim().toUpperCase() before the lookup, so the
+    // fallback map's key must be the upper-cased "ACC" (mirroring CETH for "cETH"), not a
+    // literal "aCC" that would never match and silently fall back to 8 decimals.
+    expect(spotAssetPrecision("aCC")).toBe(10);
+    expect(spotAssetPrecision("USDC.B")).toBe(10);
+    expect(DEFAULT_SPOT_ASSET_PRECISIONS.ACC).toBe(10);
+    expect(DEFAULT_SPOT_ASSET_PRECISIONS["USDC.B"]).toBe(10);
+  });
+
   it("validates transfer input scale", () => {
     expect(hasSpotAssetPrecision("1.1453822379", "CUSD")).toBe(true);
     expect(hasSpotAssetPrecision("1.14538223791", "CUSD")).toBe(false);

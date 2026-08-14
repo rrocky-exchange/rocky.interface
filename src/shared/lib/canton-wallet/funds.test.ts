@@ -633,6 +633,8 @@ describe("canton wallet funds", () => {
       cETH: null,
       CC: 2,
       USX: 2,
+      aCC: 2,
+      "USDC.B": 2,
     });
   });
 
